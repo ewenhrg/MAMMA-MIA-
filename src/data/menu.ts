@@ -81,6 +81,7 @@ export const menuSections: MenuSection[] = [
           { name: "Iced Frappe", price: 165 },
           { name: "Iced Americano", price: 130 },
           { name: "Iced Chocolate", price: 130 },
+          { name: "Iced Spanish Latte", price: 150 },
         ],
       },
       {
@@ -151,6 +152,7 @@ export const menuSections: MenuSection[] = [
           { name: "Blueberry", price: 200 },
           { name: "Passion Fruit", price: 250 },
           { name: "Oreo", price: 250 },
+          { name: "Banana", price: 200 },
         ],
       },
       {
@@ -259,7 +261,7 @@ export const menuSections: MenuSection[] = [
             name: "Extras",
             price: 100,
             description:
-              "Mixed Cheese or Tahini or Baba Ghanoush or Pickled Eggplant",
+              "Mixed Cheese or Tahini or Baba Ghanoush",
           },
         ],
       },
@@ -270,7 +272,12 @@ export const menuSections: MenuSection[] = [
           {
             name: "Cold Mezze",
             price: 150,
-            description: "Tahini or Baba Ghanoush or Tabbouleh",
+            description: "Tahini or Baba Ghanoush",
+          },
+          {
+            name: "Garlic Bread",
+            price: 50,
+            description: "Five pieces of garlic bread",
           },
           {
             name: "Cheese Samosa",
@@ -322,21 +329,21 @@ export const menuSections: MenuSection[] = [
           {
             name: "Chicken Wrap",
             price: 280,
-            description: "Chicken breast, mozzarella and vegetables with hot sauce",
+            description: "Chicken breast, mozzarella and vegetables",
           },
           {
             name: "Chicken Quesadilla",
             price: 280,
-            description: "Mexican-style chicken with hot sauce",
+            description: "Mexican-style chicken",
           },
           {
-            name: "Classic Burger",
+            name: "Cheese Burger",
             price: 300,
             description: "Beef with lettuce, cheddar cheese",
           },
           {
             name: "Tuna Sandwich",
-            price: 200,
+            price: 230,
             description: "Tuna with vegetables and corn",
           },
         ],
@@ -369,7 +376,7 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             name: "Fresh Salad",
-            price: 150,
+            price: 200,
             description: "A selection of fresh vegetables",
           },
           {
@@ -384,7 +391,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: "Classic Caesar Salad",
-            price: 200,
+            price: 250,
             description: "Lettuce, Parmesan, dressing and bread",
           },
           {
@@ -393,27 +400,26 @@ export const menuSections: MenuSection[] = [
             description: "Tuna, vegetables and sweet corn",
           },
           {
-            name: "Rocca Salad",
-            price: 200,
-            description: "Rocca salad with Parmesan and special sauce",
-          },
-          {
             name: "Seafood Salad",
             price: 270,
             description: "Mixed seafood with vegetables",
           },
+          { name: "Extra Shrimp", price: 200 },
+          { name: "Extra Chicken", price: 150 },
+          { name: "Extra Salmon", price: 240 },
+          { name: "Extra Avocado", price: 150 },
+          { name: "Extra Cheese", price: 100 },
         ],
-        note: "Extras — Shrimp 150 · Chicken 120 · Salmon 200",
       },
       {
         id: "soups",
         title: "Soups",
         items: [
           { name: "Chicken Cream Soup", price: 220 },
-          { name: "Lentil Soup", price: 150 },
+          { name: "Lentil Soup", price: 200 },
           { name: "Mushroom Cream Soup", price: 200 },
-          { name: "Seafood Soup", price: 200 },
-          { name: "Tomato Soup", price: 150 },
+          { name: "Seafood Soup", price: 250 },
+          { name: "Tomato Soup", price: 190 },
         ],
       },
       {
@@ -470,22 +476,22 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             name: "Half Grilled Chicken",
-            price: 450,
+            price: 500,
             description: "Half marinated grilled chicken with garlic sauce",
           },
           {
             name: "Kofta 450g",
-            price: 450,
+            price: 500,
             description: "Beef kofta grilled on charcoal",
           },
           {
             name: "Kebab 350g",
-            price: 500,
+            price: 650,
             description: "Beef kebab on charcoal",
           },
           {
             name: "Mixed Grill",
-            price: 750,
+            price: 800,
             description: "Beef, kofta, shish tawook and hawawshi",
           },
           {
@@ -495,22 +501,22 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: "Shish Tawook",
-            price: 500,
-            description:
-              "Chicken marinated with lemon and garlic, served on skewers with garlic sauce",
+            price: 550,
+            description: "Chicken marinated with lemon and garlic, served on skewers",
           },
         ],
-        note: "All grilled dishes served with: Mixed rice · Tahini · Garlic sauce · Grilled vegetables",
+        note: "All grilled dishes served with: Mixed rice · Tahini · Grilled vegetables",
       },
       {
         id: "sides",
         title: "Side Dishes",
         items: [
           { name: "White Rice", price: 80 },
-          { name: "Vermicelli Rice", price: 120 },
-          { name: "Sautéed or Grilled Vegetables", price: 120 },
-          { name: "French Fries or Wedges", price: 100 },
-          { name: "Mashed Potatoes", price: 100 },
+          { name: "Sautéed Vegetables", price: 120 },
+          { name: "Grilled Vegetables", price: 120 },
+          { name: "French Fries", price: 135 },
+          { name: "Wedges", price: 135 },
+          { name: "Mashed Potatoes", price: 120 },
         ],
       },
       {
@@ -524,7 +530,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             name: "Penne Arrabbiata",
-            price: 250,
+            price: 300,
             description: "Penne with tomato sauce, chili peppers and olives",
           },
           {
@@ -550,7 +556,7 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             name: "Margherita Pizza",
-            price: 250,
+            price: 285,
             description: "Mozzarella cheese with tomato sauce",
           },
           {
@@ -577,6 +583,16 @@ export const menuSections: MenuSection[] = [
             name: "BBQ Chicken Pizza",
             price: 370,
             description: "Chicken with vegetables and BBQ sauce",
+          },
+          {
+            name: "Tuna Pizza",
+            price: 420,
+            description: "Tuna with tomato sauce and mozzarella",
+          },
+          {
+            name: "Salami Pizza",
+            price: 380,
+            description: "Salami with tomato sauce and mozzarella",
           },
         ],
       },

@@ -392,6 +392,7 @@ const TEXT: Record<string, Tr> = {
   "Iced Frappe": ["Frappé glacé", "Frappé helado", "Eis-Frappé", "Фраппе", "آيس فرابيه"],
   "Iced Americano": ["Americano glacé", "Americano helado", "Eis-Americano", "Холодный американо", "آيس أمريكانو"],
   "Iced Chocolate": ["Chocolat glacé", "Chocolate helado", "Eisschokolade", "Холодный шоколад", "آيس شوكليت"],
+  "Iced Spanish Latte": ["Latte espagnol glacé", "Latte español helado", "Spanischer Eislatte", "Холодный испанский латте", "آيس سبانش لاتيه"],
 
   // Soft drinks
   "Small Water": ["Petite eau", "Agua pequeña", "Wasser klein", "Вода малая", "مية صغيرة"],
@@ -521,22 +522,30 @@ const TEXT: Record<string, Tr> = {
     "2 كرواسون · زبدة · عسل · مربى · مشروب (عصير برتقال أو قهوة سادة أو هوت شوكليت)",
   ],
   Extras: ["Suppléments", "Extras", "Extras", "Дополнительно", "إضافات"],
-  "Mixed Cheese or Tahini or Baba Ghanoush or Pickled Eggplant": [
-    "Fromages variés, tahini, baba ghanoush ou aubergines marinées",
-    "Quesos variados, tahini, baba ganoush o berenjena encurtida",
-    "Käseauswahl, Tahini, Baba Ghanoush oder eingelegte Aubergine",
-    "Ассорти сыров, тахини, баба гануш или маринованные баклажаны",
-    "جبن مشكل أو طحينة أو بابا غنوج أو بتنجان مخلل",
+  "Mixed Cheese or Tahini or Baba Ghanoush": [
+    "Fromages variés, tahini ou baba ghanoush",
+    "Quesos variados, tahini o baba ganoush",
+    "Käseauswahl, Tahini oder Baba Ghanoush",
+    "Ассорти сыров, тахини или баба гануш",
+    "جبن مشكل أو طحينة أو بابا غنوج",
   ],
 
   // Starters
   "Cold Mezze": ["Mezzé froids", "Mezze frío", "Kalte Mezze", "Холодные мезе", "مقبلات باردة"],
-  "Tahini or Baba Ghanoush or Tabbouleh": [
-    "Tahini, baba ghanoush ou taboulé",
-    "Tahini, baba ganoush o tabulé",
-    "Tahini, Baba Ghanoush oder Taboulé",
-    "Тахини, баба гануш или табуле",
-    "طحينة أو بابا غنوج أو تبولة",
+  "Tahini or Baba Ghanoush": [
+    "Tahini ou baba ghanoush",
+    "Tahini o baba ganoush",
+    "Tahini oder Baba Ghanoush",
+    "Тахини или баба гануш",
+    "طحينة أو بابا غنوج",
+  ],
+  "Garlic Bread": ["Pain à l'ail", "Pan de ajo", "Knoblauchbrot", "Чесночный хлеб", "عيش بالثوم"],
+  "Five pieces of garlic bread": [
+    "Cinq morceaux de pain à l'ail",
+    "Cinco piezas de pan de ajo",
+    "Fünf Stücke Knoblauchbrot",
+    "Пять кусочков чесночного хлеба",
+    "خمس قطع عيش بالثوم",
   ],
   "Cheese Samosa": ["Samoussa au fromage", "Samosa de queso", "Käse-Samosa", "Самоса с сыром", "سمبوسك جبنة"],
   "Fried and stuffed with cheese and fresh mint": [
@@ -618,22 +627,22 @@ const TEXT: Record<string, Tr> = {
     "سلمون مدخن بالدريسنج والكبر",
   ],
   "Chicken Wrap": ["Wrap au poulet", "Wrap de pollo", "Hähnchen-Wrap", "Ролл с курицей", "راب فراخ"],
-  "Chicken breast, mozzarella and vegetables with hot sauce": [
-    "Blanc de poulet, mozzarella et légumes, sauce piquante",
-    "Pechuga de pollo, mozzarella y verduras con salsa picante",
-    "Hähnchenbrust, Mozzarella und Gemüse mit scharfer Soße",
-    "Куриная грудка, моцарелла и овощи с острым соусом",
-    "صدور فراخ وموتزاريلا وخضار بالصوص الحار",
+  "Chicken breast, mozzarella and vegetables": [
+    "Blanc de poulet, mozzarella et légumes",
+    "Pechuga de pollo, mozzarella y verduras",
+    "Hähnchenbrust, Mozzarella und Gemüse",
+    "Куриная грудка, моцарелла и овощи",
+    "صدور فراخ وموتزاريلا وخضار",
   ],
   "Chicken Quesadilla": ["Quesadilla au poulet", "Quesadilla de pollo", "Hähnchen-Quesadilla", "Кесадилья с курицей", "كاساديا فراخ"],
-  "Mexican-style chicken with hot sauce": [
-    "Poulet à la mexicaine, sauce piquante",
-    "Pollo al estilo mexicano con salsa picante",
-    "Hähnchen nach mexikanischer Art mit scharfer Soße",
-    "Курица по-мексикански с острым соусом",
-    "فراخ على الطريقة المكسيكي بالصوص الحار",
+  "Mexican-style chicken": [
+    "Poulet à la mexicaine",
+    "Pollo al estilo mexicano",
+    "Hähnchen nach mexikanischer Art",
+    "Курица по-мексикански",
+    "فراخ على الطريقة المكسيكي",
   ],
-  "Classic Burger": ["Burger classique", "Hamburguesa clásica", "Klassischer Burger", "Классический бургер", "برجر كلاسيك"],
+  "Cheese Burger": ["Cheeseburger", "Hamburguesa con queso", "Cheeseburger", "Чизбургер", "تشيز برجر"],
   "Beef with lettuce, cheddar cheese": [
     "Bœuf, laitue, cheddar",
     "Ternera con lechuga y queso cheddar",
@@ -729,14 +738,6 @@ const TEXT: Record<string, Tr> = {
     "Тунец, овощи и сладкая кукуруза",
     "تونة وخضار وذرة",
   ],
-  "Rocca Salad": ["Salade de roquette", "Ensalada de rúcula", "Rucola-Salat", "Салат с рукколой", "سلطة جرجير"],
-  "Rocca salad with Parmesan and special sauce": [
-    "Roquette, parmesan et sauce maison",
-    "Rúcula con parmesano y salsa especial",
-    "Rucola mit Parmesan und Spezialsoße",
-    "Руккола с пармезаном и фирменным соусом",
-    "جرجير بالبارميزان وصوص مخصوص",
-  ],
   "Seafood Salad": ["Salade de fruits de mer", "Ensalada de marisco", "Meeresfrüchtesalat", "Салат с морепродуктами", "سلطة سي فود"],
   "Mixed seafood with vegetables": [
     "Fruits de mer et légumes",
@@ -745,13 +746,11 @@ const TEXT: Record<string, Tr> = {
     "Ассорти морепродуктов с овощами",
     "سي فود مشكل بالخضار",
   ],
-  "Extras — Shrimp 150 · Chicken 120 · Salmon 200": [
-    "Suppléments — Crevettes 150 · Poulet 120 · Saumon 200",
-    "Extras — Gambas 150 · Pollo 120 · Salmón 200",
-    "Extras — Garnelen 150 · Hähnchen 120 · Lachs 200",
-    "Добавки — Креветки 150 · Курица 120 · Лосось 200",
-    "إضافات — جمبري 150 · فراخ 120 · سلمون 200",
-  ],
+  "Extra Shrimp": ["Supplément crevettes", "Extra gambas", "Extra Garnelen", "Добавка креветки", "إضافة جمبري"],
+  "Extra Chicken": ["Supplément poulet", "Extra pollo", "Extra Hähnchen", "Добавка курица", "إضافة فراخ"],
+  "Extra Salmon": ["Supplément saumon", "Extra salmón", "Extra Lachs", "Добавка лосось", "إضافة سلمون"],
+  "Extra Avocado": ["Supplément avocat", "Extra aguacate", "Extra Avocado", "Добавка авокадо", "إضافة أفوكادو"],
+  "Extra Cheese": ["Supplément fromage", "Extra queso", "Extra Käse", "Добавка сыр", "إضافة جبنة"],
 
   // Soups
   "Chicken Cream Soup": ["Velouté de poulet", "Crema de pollo", "Hühnercremesuppe", "Куриный крем-суп", "شوربة كريمة فراخ"],
@@ -887,38 +886,27 @@ const TEXT: Record<string, Tr> = {
     "عيش مشوي محشي لحمة مفرومة متبلة",
   ],
   "Shish Tawook": ["Shish taouk", "Shish tawook", "Shish Tawook", "Шиш-таук", "شيش طاووق"],
-  "Chicken marinated with lemon and garlic, served on skewers with garlic sauce": [
-    "Poulet mariné au citron et à l'ail, en brochettes, sauce à l'ail",
-    "Pollo marinado con limón y ajo, en brochetas con salsa de ajo",
-    "Hähnchen in Zitrone und Knoblauch mariniert, am Spieß mit Knoblauchsoße",
-    "Курица в маринаде из лимона и чеснока, на шпажках, с чесночным соусом",
-    "فراخ متتبلة بالليمون والتوم على أسياخ مع التومية",
+  "Chicken marinated with lemon and garlic, served on skewers": [
+    "Poulet mariné au citron et à l'ail, servi en brochettes",
+    "Pollo marinado con limón y ajo, servido en brochetas",
+    "Hähnchen in Zitrone und Knoblauch mariniert, am Spieß serviert",
+    "Курица в маринаде из лимона и чеснока, на шпажках",
+    "فراخ متتبلة بالليمون والتوم على أسياخ",
   ],
-  "All grilled dishes served with: Mixed rice · Tahini · Garlic sauce · Grilled vegetables": [
-    "Toutes les grillades sont servies avec : riz · tahini · sauce à l'ail · légumes grillés",
-    "Todas las carnes a la parrilla se sirven con: arroz · tahini · salsa de ajo · verduras a la parrilla",
-    "Alle Grillgerichte mit: Reis · Tahini · Knoblauchsoße · gegrilltem Gemüse",
-    "Все блюда гриль подаются с: рисом · тахини · чесночным соусом · овощами гриль",
-    "كل المشويات بتتقدم مع: رز · طحينة · تومية · خضار مشوي",
+  "All grilled dishes served with: Mixed rice · Tahini · Grilled vegetables": [
+    "Toutes les grillades sont servies avec : riz · tahini · légumes grillés",
+    "Todas las carnes a la parrilla se sirven con: arroz · tahini · verduras a la parrilla",
+    "Alle Grillgerichte mit: Reis · Tahini · gegrilltem Gemüse",
+    "Все блюда гриль подаются с: рисом · тахини · овощами гриль",
+    "كل المشويات بتتقدم مع: رز · طحينة · خضار مشوي",
   ],
 
   // Side dishes
   "White Rice": ["Riz blanc", "Arroz blanco", "Weißer Reis", "Белый рис", "رز أبيض"],
-  "Vermicelli Rice": ["Riz aux vermicelles", "Arroz con fideos", "Reis mit Fadennudeln", "Рис с вермишелью", "رز بالشعرية"],
-  "Sautéed or Grilled Vegetables": [
-    "Légumes sautés ou grillés",
-    "Verduras salteadas o a la parrilla",
-    "Sautiertes oder gegrilltes Gemüse",
-    "Овощи тушёные или гриль",
-    "خضار سوتيه أو مشوي",
-  ],
-  "French Fries or Wedges": [
-    "Frites ou potatoes",
-    "Patatas fritas o gajo",
-    "Pommes frites oder Kartoffelspalten",
-    "Картофель фри или дольки",
-    "بطاطس محمرة أو ودجز",
-  ],
+  "Sautéed Vegetables": ["Légumes sautés", "Verduras salteadas", "Sautiertes Gemüse", "Овощи тушёные", "خضار سوتيه"],
+  "Grilled Vegetables": ["Légumes grillés", "Verduras a la parrilla", "Gegrilltes Gemüse", "Овощи гриль", "خضار مشوي"],
+  "French Fries": ["Frites", "Patatas fritas", "Pommes frites", "Картофель фри", "بطاطس محمرة"],
+  Wedges: ["Potatoes", "Patatas gajo", "Kartoffelspalten", "Картофельные дольки", "ودجز"],
   "Mashed Potatoes": ["Purée de pommes de terre", "Puré de patatas", "Kartoffelpüree", "Картофельное пюре", "بطاطس بيوريه"],
 
   // Pasta
@@ -1029,6 +1017,22 @@ const TEXT: Record<string, Tr> = {
     "Hähnchen mit Gemüse und BBQ-Soße",
     "Курица с овощами и соусом барбекю",
     "فراخ بالخضار وصوص الباربكيو",
+  ],
+  "Tuna Pizza": ["Pizza au thon", "Pizza de atún", "Thunfischpizza", "Пицца с тунцом", "بيتزا تونة"],
+  "Tuna with tomato sauce and mozzarella": [
+    "Thon, sauce tomate et mozzarella",
+    "Atún con salsa de tomate y mozzarella",
+    "Thunfisch mit Tomatensoße und Mozzarella",
+    "Тунец с томатным соусом и моцареллой",
+    "تونة بصوص الطماطم والموتزاريلا",
+  ],
+  "Salami Pizza": ["Pizza au salami", "Pizza de salami", "Salamipizza", "Пицца с салями", "بيتزا سلامي"],
+  "Salami with tomato sauce and mozzarella": [
+    "Salami, sauce tomate et mozzarella",
+    "Salami con salsa de tomate y mozzarella",
+    "Salami mit Tomatensoße und Mozzarella",
+    "Салями с томатным соусом и моцареллой",
+    "سلامي بصوص الطماطم والموتزاريلا",
   ],
 
   // Desserts, waffles & pancakes
