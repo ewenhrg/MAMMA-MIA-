@@ -71,6 +71,7 @@ export type MenuUi = {
   tableLabel: string;
   tablePlaceholder: string;
   showWaiter: string;
+  callWaiter: string;
   orderHeading: string;
   table: (value: string) => string;
   customerOrder: string;
@@ -117,6 +118,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "Table / sunbed number (optional)",
     tablePlaceholder: "e.g. 12",
     showWaiter: "Show to the waiter",
+    callWaiter: "Call a waiter to show your order on your phone.",
     orderHeading: "Mamma Mia · Order",
     table: (v) => `Table ${v}`,
     customerOrder: "Customer order",
@@ -146,6 +148,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "Numéro de table / transat (facultatif)",
     tablePlaceholder: "ex. 12",
     showWaiter: "Montrer au serveur",
+    callWaiter: "Appelez un serveur pour montrer votre commande à l'aide de votre téléphone.",
     orderHeading: "Mamma Mia · Commande",
     table: (v) => `Table ${v}`,
     customerOrder: "Commande client",
@@ -175,6 +178,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "Número de mesa / tumbona (opcional)",
     tablePlaceholder: "p. ej. 12",
     showWaiter: "Mostrar al camarero",
+    callWaiter: "Llama a un camarero para mostrar tu pedido con tu teléfono.",
     orderHeading: "Mamma Mia · Pedido",
     table: (v) => `Mesa ${v}`,
     customerOrder: "Pedido del cliente",
@@ -204,6 +208,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "Tisch- / Liegennummer (optional)",
     tablePlaceholder: "z. B. 12",
     showWaiter: "Dem Kellner zeigen",
+    callWaiter: "Rufen Sie einen Kellner, um Ihre Bestellung auf Ihrem Handy zu zeigen.",
     orderHeading: "Mamma Mia · Bestellung",
     table: (v) => `Tisch ${v}`,
     customerOrder: "Kundenbestellung",
@@ -233,6 +238,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "Номер столика / шезлонга (необязательно)",
     tablePlaceholder: "напр. 12",
     showWaiter: "Показать официанту",
+    callWaiter: "Позовите официанта, чтобы показать заказ на телефоне.",
     orderHeading: "Mamma Mia · Заказ",
     table: (v) => `Столик ${v}`,
     customerOrder: "Заказ гостя",
@@ -262,6 +268,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     tableLabel: "رقم الترابيزة / الشيزلونج (اختياري)",
     tablePlaceholder: "مثلاً 12",
     showWaiter: "ورّي الطلب للجرسون",
+    callWaiter: "نادي على الجرسون عشان تورّيه طلبك من تليفونك.",
     orderHeading: "ماما ميا · طلب",
     table: (v) => `ترابيزة ${v}`,
     customerOrder: "طلب زبون",

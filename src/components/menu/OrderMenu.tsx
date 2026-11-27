@@ -380,7 +380,7 @@ export function OrderMenu() {
 
       {view === "order" ? (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#fbf6ec]">
-          <div className="mx-auto max-w-2xl px-4 pb-40 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="mx-auto max-w-2xl px-4 pb-52 pt-[max(1rem,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
@@ -449,6 +449,9 @@ export function OrderMenu() {
 
           {lines.length > 0 ? (
             <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[#fbf6ec] via-[#fbf6ec] to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
+              <p className="mx-auto mb-3 max-w-2xl rounded-2xl bg-[#ef4b22]/10 px-4 py-3 text-center text-sm font-medium leading-snug text-[#1b1410]">
+                {ui.callWaiter}
+              </p>
               <button
                 type="button"
                 onClick={showWaiter}
