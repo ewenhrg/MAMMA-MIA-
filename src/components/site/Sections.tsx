@@ -9,6 +9,12 @@ const mapsHref = siteConfig.contact.googleMapsUrl;
 const whatsappHref = siteConfig.contact.whatsappUrl;
 const external = { target: "_blank", rel: "noopener" } as const;
 
+/** Marks a link for the click tracker (see ClickTracker.tsx). */
+const trackAs = (event: "Directions" | "WhatsApp", place: string) => ({
+  "data-track": event,
+  "data-place": place,
+});
+
 function PinIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -70,7 +76,7 @@ export function Hero({ t }: { t: Copy }) {
           </h1>
           <p className="lead hero__lead">{t.hero.lead}</p>
           <div className="hero__actions">
-            <a className="btn btn--gold" href={mapsHref} {...external}>
+            <a className="btn btn--gold" href={mapsHref} {...external} {...trackAs("Directions", "hero")}>
               <PinIcon />
               {t.hero.directions}
             </a>
@@ -280,7 +286,7 @@ export function Visit({ t }: { t: Copy }) {
             <div>
               <dt>{t.visit.questionLabel}</dt>
               <dd>
-                <a href={whatsappHref} {...external}>
+                <a href={whatsappHref} {...external} {...trackAs("WhatsApp", "visit-info")}>
                   {t.visit.whatsapp} {siteConfig.contact.phoneDisplay}
                 </a>
               </dd>
@@ -295,10 +301,10 @@ export function Visit({ t }: { t: Copy }) {
             </div>
           </dl>
           <div className="visit__actions">
-            <a className="btn btn--night" href={mapsHref} {...external}>
+            <a className="btn btn--night" href={mapsHref} {...external} {...trackAs("Directions", "visit")}>
               {t.visit.openDirections}
             </a>
-            <a className="btn btn--ghost" href={whatsappHref} {...external}>
+            <a className="btn btn--ghost" href={whatsappHref} {...external} {...trackAs("WhatsApp", "visit")}>
               {t.visit.writeWhatsapp}
             </a>
           </div>
@@ -320,9 +326,9 @@ export function Visit({ t }: { t: Copy }) {
 
 export function SiteFooter({ t }: { t: Copy }) {
   const contacts = [
-    { label: "WhatsApp", href: whatsappHref },
-    { label: "Instagram", href: siteConfig.social.instagramUrl },
-    { label: "TikTok", href: siteConfig.social.tiktokUrl },
+    { label: "WhatsApp", href: whatsappHref, track: true },
+    { label: "Instagram", href: siteConfig.social.instagramUrl, track: false },
+    { label: "TikTok", href: siteConfig.social.tiktokUrl, track: false },
   ].filter((item) => item.href);
 
   return (
@@ -355,7 +361,7 @@ export function SiteFooter({ t }: { t: Copy }) {
               {t.footer.addressLines[1]}
             </p>
             <p className="foot__more">
-              <a href={mapsHref} {...external}>
+              <a href={mapsHref} {...external} {...trackAs("Directions", "footer")}>
                 {t.footer.directions}
               </a>
             </p>
@@ -365,7 +371,11 @@ export function SiteFooter({ t }: { t: Copy }) {
             <ul>
               {contacts.map((item) => (
                 <li key={item.label}>
-                  <a href={item.href} {...external}>
+                  <a
+                    href={item.href}
+                    {...external}
+                    {...(item.track ? trackAs("WhatsApp", "footer") : {})}
+                  >
                     {item.label}
                   </a>
                 </li>

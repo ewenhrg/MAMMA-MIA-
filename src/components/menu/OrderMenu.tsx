@@ -170,14 +170,14 @@ export function OrderMenu() {
       <div
         dir={isRtl(lang) ? "rtl" : "ltr"}
         lang={lang}
-        className="flex min-h-dvh flex-col bg-[#fbf6ec] px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-[#1b1410]"
+        className="flex min-h-dvh flex-col bg-[#0b2530] px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-[#f6f7f5]"
       >
         <div className="flex justify-end">
           <button
             type="button"
             onClick={() => setLangSheetOpen(true)}
             aria-label={ui.language}
-            className="flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-1.5 text-[13px] font-semibold active:scale-95"
+            className="flex items-center gap-1.5 rounded-full border border-[#d6a84e]/40 bg-white/5 px-3 py-1.5 text-[13px] font-semibold active:scale-95"
           >
             <span aria-hidden>🌐</span>
             {currentLang.short}
@@ -185,18 +185,17 @@ export function OrderMenu() {
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center">
-          <Image
-            src={siteConfig.logo.src}
-            alt={siteConfig.shortName}
-            width={220}
-            height={220}
-            priority
-            className="h-44 w-44 rounded-full object-cover shadow-[0_20px_50px_-20px_rgba(27,20,16,0.5)]"
-          />
-          <h1 className="mt-6 font-[family-name:var(--font-display)] text-3xl font-semibold">
-            {siteConfig.shortName}
+          <h1>
+            <Image
+              src="/brand/logo-beach-club.png"
+              alt={siteConfig.name}
+              width={1144}
+              height={625}
+              priority
+              className="h-auto w-64"
+            />
           </h1>
-          <p className="mt-1 text-sm text-black/55">{ui.welcome}</p>
+          <p className="mt-5 text-sm text-white/70">{ui.welcome}</p>
 
           <div className="mt-10 flex w-full max-w-xs flex-col gap-3">
             {(
@@ -210,7 +209,7 @@ export function OrderMenu() {
                 key={label}
                 type="button"
                 onClick={() => enterMenu(id, anchor)}
-                className="rounded-2xl bg-[#1b1410] px-6 py-4 text-lg font-semibold text-white shadow-[0_10px_24px_-12px_rgba(27,20,16,0.8)] active:scale-[0.98]"
+                className="rounded-2xl bg-[#d6a84e] px-6 py-4 text-lg font-semibold text-[#0b2530] active:scale-[0.98]"
               >
                 {label}
               </button>
@@ -224,25 +223,27 @@ export function OrderMenu() {
   }
 
   return (
-    <div dir={isRtl(lang) ? "rtl" : "ltr"} lang={lang} className="min-h-dvh bg-[#fbf6ec] text-[#1b1410]">
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-[#fbf6ec]/95 backdrop-blur-md">
+    <div dir={isRtl(lang) ? "rtl" : "ltr"} lang={lang} className="min-h-dvh bg-[#f6f7f5] text-[#0b2530]">
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-[#f6f7f5]/95 backdrop-blur-md">
         <div className="mx-auto max-w-2xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-3">
-            <Image
-              src={siteConfig.logo.src}
-              alt={siteConfig.shortName}
-              width={44}
-              height={44}
-              priority
-              className="h-11 w-11 rounded-full object-cover"
-            />
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0b2530]">
+              <Image
+                src="/brand/sun-mark.png"
+                alt=""
+                width={664}
+                height={350}
+                priority
+                className="h-auto w-7"
+              />
+            </span>
             <div className="min-w-0 flex-1">
               <p className="font-[family-name:var(--font-display)] text-lg font-semibold leading-tight">
                 {siteConfig.shortName}
               </p>
               <p className="truncate text-xs text-black/55">{ui.tagline}</p>
             </div>
-            <span className="hidden rounded-full bg-[#ef4b22]/10 px-2.5 py-1 text-[11px] font-semibold text-[#c2380f] min-[380px]:inline">
+            <span className="hidden rounded-full bg-[#d6a84e]/15 px-2.5 py-1 text-[11px] font-semibold text-[#8a6420] min-[380px]:inline">
               {ui.tax}
             </span>
             <button
@@ -263,7 +264,7 @@ export function OrderMenu() {
                 type="button"
                 onClick={() => switchSection(s.id)}
                 className={`rounded-full py-2 text-sm font-semibold transition ${
-                  s.id === sectionId ? "bg-[#1b1410] text-white shadow" : "text-black/60"
+                  s.id === sectionId ? "bg-[#0b2530] text-white shadow" : "text-black/60"
                 }`}
               >
                 {s.id === "drinks" ? ui.drinks : ui.food}
@@ -283,7 +284,7 @@ export function OrderMenu() {
                 onClick={() => setActiveCategory(c.id)}
                 className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition ${
                   activeCategory === c.id
-                    ? "border-[#ef4b22] bg-[#ef4b22] text-white"
+                    ? "border-[#d6a84e] bg-[#0b2530] text-white"
                     : "border-black/10 bg-white text-black/70"
                 }`}
               >
@@ -320,7 +321,7 @@ export function OrderMenu() {
                           {tr(item.description)}
                         </p>
                       ) : null}
-                      <p className="mt-1 text-sm font-semibold text-[#c2380f]">
+                      <p className="mt-1 text-sm font-semibold text-[#8a6420]">
                         {formatPrice(item.price)}
                       </p>
                     </div>
@@ -329,7 +330,7 @@ export function OrderMenu() {
                         type="button"
                         onClick={() => setQty(id, 1)}
                         aria-label={`${ui.add} ${name}`}
-                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#1b1410] text-xl font-medium text-white active:scale-95"
+                        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0b2530] text-xl font-medium text-white active:scale-95"
                       >
                         +
                       </button>
@@ -365,10 +366,10 @@ export function OrderMenu() {
           <button
             type="button"
             onClick={() => setView("order")}
-            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#ef4b22] px-5 py-4 text-white shadow-[0_12px_32px_-8px_rgba(239,75,34,0.6)] active:scale-[0.99]"
+            className="mx-auto flex w-full max-w-2xl items-center justify-between rounded-2xl bg-[#0b2530] px-5 py-4 text-white shadow-[0_12px_32px_-8px_rgba(11,37,48,0.5)] active:scale-[0.99]"
           >
             <span className="flex items-center gap-3">
-              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-white px-2 text-sm font-bold text-[#ef4b22]">
+              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-white px-2 text-sm font-bold text-[#0b2530]">
                 {count}
               </span>
               <span className="font-semibold">{ui.viewOrder}</span>
@@ -379,7 +380,7 @@ export function OrderMenu() {
       ) : null}
 
       {view === "order" ? (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#fbf6ec]">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#f6f7f5]">
           <div className="mx-auto max-w-2xl px-4 pb-52 pt-[max(1rem,env(safe-area-inset-top))]">
             <div className="flex items-center justify-between gap-3">
               <button
@@ -418,7 +419,7 @@ export function OrderMenu() {
                           <p className="text-xs text-black/50">
                             {categoryLabels(lang, item.categoryId, item.categoryTitle).title}
                           </p>
-                          <p className="mt-1 text-sm font-semibold text-[#c2380f]">
+                          <p className="mt-1 text-sm font-semibold text-[#8a6420]">
                             {formatPrice(item.price)}
                           </p>
                         </div>
@@ -440,7 +441,7 @@ export function OrderMenu() {
                     onChange={(e) => setTable(e.target.value.slice(0, 12))}
                     inputMode="text"
                     placeholder={ui.tablePlaceholder}
-                    className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base outline-none focus:border-[#ef4b22]"
+                    className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base outline-none focus:border-[#d6a84e]"
                   />
                 </label>
               </>
@@ -448,14 +449,14 @@ export function OrderMenu() {
           </div>
 
           {lines.length > 0 ? (
-            <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[#fbf6ec] via-[#fbf6ec] to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
-              <p className="mx-auto mb-3 max-w-2xl rounded-2xl bg-[#ef4b22]/10 px-4 py-3 text-center text-sm font-medium leading-snug text-[#1b1410]">
+            <div className="fixed inset-x-0 bottom-0 bg-gradient-to-t from-[#f6f7f5] via-[#f6f7f5] to-transparent px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6">
+              <p className="mx-auto mb-3 max-w-2xl rounded-2xl bg-[#d6a84e]/15 px-4 py-3 text-center text-sm font-medium leading-snug text-[#0b2530]">
                 {ui.callWaiter}
               </p>
               <button
                 type="button"
                 onClick={showWaiter}
-                className="mx-auto block w-full max-w-2xl rounded-2xl bg-[#1b1410] px-5 py-4 text-center text-base font-semibold text-white active:scale-[0.99]"
+                className="mx-auto block w-full max-w-2xl rounded-2xl bg-[#0b2530] px-5 py-4 text-center text-base font-semibold text-white active:scale-[0.99]"
               >
                 {ui.showWaiter}
               </button>
@@ -475,7 +476,7 @@ export function OrderMenu() {
                   onClick={() => chooseLang(l.code)}
                   className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${
                     l.code === lang
-                      ? "bg-[#ef4b22] text-white"
+                      ? "bg-[#0b2530] text-white"
                       : "bg-black/[0.06] text-black/70"
                   }`}
                 >
@@ -486,7 +487,7 @@ export function OrderMenu() {
 
             <div className="flex items-start justify-between gap-4 border-b-2 border-black pb-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#c2380f]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6420]">
                   {ui.orderHeading}
                 </p>
                 <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold">
@@ -535,7 +536,7 @@ export function OrderMenu() {
               <button
                 type="button"
                 onClick={clearOrder}
-                className="rounded-2xl border border-black/15 px-4 py-4 font-semibold text-[#c2380f]"
+                className="rounded-2xl border border-black/15 px-4 py-4 font-semibold text-[#8a6420]"
               >
                 {ui.newOrder}
               </button>
@@ -577,7 +578,7 @@ function LanguageSheet({
                 dir={isRtl(l.code) ? "rtl" : "ltr"}
                 className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-start text-base font-semibold transition ${
                   l.code === lang
-                    ? "border-[#ef4b22] bg-[#ef4b22]/10 text-[#c2380f]"
+                    ? "border-[#d6a84e] bg-[#d6a84e]/15 text-[#8a6420]"
                     : "border-black/10 bg-white"
                 }`}
               >
@@ -604,7 +605,7 @@ function Stepper({
   onChange: (qty: number) => void;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1 rounded-full bg-[#1b1410] p-1 text-white">
+    <div className="flex shrink-0 items-center gap-1 rounded-full bg-[#0b2530] p-1 text-white">
       <button
         type="button"
         onClick={() => onChange(qty - 1)}

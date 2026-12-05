@@ -10,7 +10,7 @@
 const env = (value: string | undefined) => (value ?? "").trim();
 
 export const siteConfig = {
-  name: "Mamma Mia Restaurant & Lounge",
+  name: "Mamma Mia Beach Club",
   shortName: "Mamma Mia",
   tagline: "Restaurant • Shisha Lounge • Sea View",
   city: "Hurghada",
@@ -48,9 +48,10 @@ export const siteConfig = {
   },
 
   logo: {
-    src: "/brand/logo.png",
-    width: 676,
-    height: 676,
+    /** Share image: the gold logo on night blue, 1200 × 630. */
+    src: "/brand/og.png",
+    width: 1200,
+    height: 630,
   },
 } as const;
 

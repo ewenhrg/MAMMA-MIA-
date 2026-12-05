@@ -14,18 +14,21 @@ import {
 import "./site.css";
 
 const display = Cormorant_Garamond({
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   weight: ["500", "600"],
   variable: "--font-display",
   display: "swap",
 });
 
+// Hanken Grotesk has no basic Cyrillic: Russian body text falls back to system-ui.
 const text = Hanken_Grotesk({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-text",
   display: "swap",
 });
+
+const introScript = `try{var k="mm-intro";if(sessionStorage.getItem(k)){document.documentElement.classList.add("intro-seen")}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
 
 export const viewport: Viewport = {
   themeColor: "#0b2530",
@@ -59,8 +62,7 @@ export async function generateMetadata({
     alternates: {
       canonical: path,
       languages: {
-        en: "/en",
-        fr: "/fr",
+        ...Object.fromEntries(locales.map((item) => [item, `/${item}`])),
         "x-default": "/en",
       },
     },
@@ -109,8 +111,14 @@ export default async function LocaleLayout({
   const dictionary = getDictionary(locale);
 
   return (
-    <html lang={htmlLang[locale]} className={`${display.variable} ${text.variable}`}>
+    <html
+      lang={htmlLang[locale]}
+      className={`${display.variable} ${text.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        {/* Runs before the page paints: skip the loader after the first page view of a visit. */}
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <a href="#main" className="skip-link">
           {dictionary.site.a11y.skipToContent}
         </a>

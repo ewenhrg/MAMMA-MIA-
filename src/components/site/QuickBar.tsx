@@ -31,7 +31,14 @@ export function QuickBar({
 
   return (
     <nav className={visible ? "quick is-on" : "quick"} aria-label={label}>
-      <a className="btn btn--gold" href={directionsHref} target="_blank" rel="noopener">
+      <a
+        className="btn btn--gold"
+        href={directionsHref}
+        target="_blank"
+        rel="noopener"
+        data-track="Directions"
+        data-place="quick-bar"
+      >
         {directions}
       </a>
       <a className="btn btn--line" href="#carte">

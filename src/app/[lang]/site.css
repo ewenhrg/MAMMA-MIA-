@@ -77,6 +77,8 @@ a { color: inherit; }
   .loader { animation: lift 0.9s cubic-bezier(0.7, 0, 0.2, 1) 2s forwards; }
 }
 @media (prefers-reduced-motion: reduce) { .loader { display: none; } }
+/* The loader plays once per visit (see the inline script in layout.tsx). */
+.intro-seen .loader { display: none; }
 @keyframes ray { to { stroke-dashoffset: 0; } }
 @keyframes lift { to { transform: translateY(-100%); visibility: hidden; } }
 @keyframes rise { to { opacity: 1; transform: none; } }
@@ -120,15 +122,18 @@ a { color: inherit; }
 .hero__info strong { font-family: var(--display); font-weight: 600; font-size: 1.5rem; color: var(--gold); margin-right: 0.45rem; }
 .hero__info span { color: rgba(246, 247, 245, 0.75); font-size: 0.97rem; }
 
-/* Hero entrance plays right after the loader lifts. */
+/* Hero entrance plays right after the loader lifts, or at once when the
+   loader was already seen during this visit. */
+.hero { --intro: 2.35s; }
+.intro-seen .hero { --intro: 0s; }
 @media (prefers-reduced-motion: no-preference) {
   .hero__head > *, .shot { opacity: 0; transform: translateY(22px); animation: rise 1s var(--ease) forwards; }
-  .hero__logo { animation-delay: 2.35s; }
-  .hero__lead { animation-delay: 2.5s; }
-  .hero__actions { animation-delay: 2.6s; }
-  .shot:nth-child(1) { animation-delay: 2.7s; }
-  .shot:nth-child(2) { animation-delay: 2.8s; }
-  .shot:nth-child(3) { animation-delay: 2.9s; }
+  .hero__logo { animation-delay: var(--intro); }
+  .hero__lead { animation-delay: calc(var(--intro) + 0.15s); }
+  .hero__actions { animation-delay: calc(var(--intro) + 0.25s); }
+  .shot:nth-child(1) { animation-delay: calc(var(--intro) + 0.35s); }
+  .shot:nth-child(2) { animation-delay: calc(var(--intro) + 0.45s); }
+  .shot:nth-child(3) { animation-delay: calc(var(--intro) + 0.55s); }
 }
 
 /* On phones the three photos stay side by side: no sideways scrolling. */

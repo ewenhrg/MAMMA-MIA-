@@ -1,3 +1,4 @@
+import { ClickTracker } from "@/components/site/ClickTracker";
 import { Loader } from "@/components/site/Loader";
 import { QuickBar } from "@/components/site/QuickBar";
 import {
@@ -11,10 +12,10 @@ import {
   Visit,
 } from "@/components/site/Sections";
 import { siteConfig } from "@/config/site";
-import { getDictionary, isLocale } from "@/lib/i18n";
+import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
 
 /** Structured data. Only facts confirmed by the venue are emitted. */
-function StructuredData({ lang }: { lang: "en" | "fr" }) {
+function StructuredData({ lang }: { lang: Locale }) {
   const { meta } = getDictionary(lang);
 
   const data = {
@@ -101,6 +102,7 @@ export default async function HomePage({
         directions={t.quick.directions}
         menu={t.quick.menu}
       />
+      <ClickTracker lang={locale} />
     </>
   );
 }
