@@ -11,7 +11,7 @@ export const meta = {
     "restaurant Hurghada",
     "lounge Hurghada",
     "Mamma Mia Hurghada",
-    "virgin cocktails Hurghada",
+    "coffee and fresh juice Hurghada",
     "shisha Hurghada",
     "restaurant no reservation Hurghada",
     "terrace sea view Hurghada",

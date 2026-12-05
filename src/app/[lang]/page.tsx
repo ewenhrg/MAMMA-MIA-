@@ -1,17 +1,15 @@
-import { Beach } from "@/components/sections/Beach";
-import { Drinks } from "@/components/sections/Drinks";
-import { Experience } from "@/components/sections/Experience";
-import { FinalCta } from "@/components/sections/FinalCta";
-import { Food } from "@/components/sections/Food";
-import { Footer } from "@/components/sections/Footer";
-import { Gallery } from "@/components/sections/Gallery";
-import { Hero } from "@/components/sections/Hero";
-import { Location } from "@/components/sections/Location";
-import { Nightlife } from "@/components/sections/Nightlife";
-import { Shisha } from "@/components/sections/Shisha";
-import { Social } from "@/components/sections/Social";
-import { Sports } from "@/components/sections/Sports";
-import { SunsetMoment } from "@/components/sections/SunsetMoment";
+import { Loader } from "@/components/site/Loader";
+import { QuickBar } from "@/components/site/QuickBar";
+import {
+  Drinks,
+  Hero,
+  Lounge,
+  MenuSection,
+  Places,
+  SiteFooter,
+  SiteHeader,
+  Visit,
+} from "@/components/site/Sections";
 import { siteConfig } from "@/config/site";
 import { getDictionary, isLocale } from "@/lib/i18n";
 
@@ -37,6 +35,22 @@ function StructuredData({ lang }: { lang: "en" | "fr" }) {
       siteConfig.social.tiktokUrl,
       siteConfig.social.snapchatUrl,
     ].filter(Boolean),
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "08:00",
+        closes: "03:00",
+      },
+    ],
     amenityFeature: [
       { "@type": "LocationFeatureSpecification", name: "Sea view terrace", value: true },
       { "@type": "LocationFeatureSpecification", name: "Indoor and outdoor seating", value: true },
@@ -63,30 +77,30 @@ export default async function HomePage({
 }) {
   const { lang } = await params;
   const locale = isLocale(lang) ? lang : "en";
+  const t = getDictionary(locale).site;
 
   return (
     <>
       <StructuredData lang={locale} />
+      <Loader />
+      <SiteHeader t={t} lang={locale} />
 
-      {/* Day */}
-      <Hero />
-      <Experience />
-      <Food />
-      <Drinks />
-      <Beach />
+      <main id="main">
+        <Hero t={t} />
+        <MenuSection t={t} />
+        <Lounge t={t} />
+        <Drinks t={t} />
+        <Places t={t} />
+        <Visit t={t} />
+      </main>
 
-      {/* Golden hour */}
-      <Shisha />
-      <SunsetMoment />
-
-      {/* Night */}
-      <Nightlife />
-      <Sports />
-      <Gallery />
-      <Social />
-      <Location />
-      <FinalCta />
-      <Footer />
+      <SiteFooter t={t} />
+      <QuickBar
+        label={t.a11y.quick}
+        directionsHref={siteConfig.contact.googleMapsUrl}
+        directions={t.quick.directions}
+        menu={t.quick.menu}
+      />
     </>
   );
 }

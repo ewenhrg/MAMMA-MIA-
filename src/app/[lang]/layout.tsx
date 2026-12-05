@@ -1,17 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, Instrument_Serif } from "next/font/google";
+import { Cormorant_Garamond, Hanken_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
-import { CustomCursor } from "@/components/chrome/CustomCursor";
-import { JourneyRail } from "@/components/chrome/JourneyRail";
-import { Navbar } from "@/components/chrome/Navbar";
-import { MobileActionBar } from "@/components/chrome/MobileActionBar";
-import { PageLoader } from "@/components/chrome/PageLoader";
-import { ScrollProgress } from "@/components/chrome/ScrollProgress";
-import { Sky } from "@/components/chrome/Sky";
-import { JourneyProvider } from "@/components/providers/JourneyProvider";
-import { LocaleProvider } from "@/components/providers/LocaleProvider";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { siteConfig } from "@/config/site";
 import {
   getDictionary,
@@ -21,33 +11,24 @@ import {
   ogLocale,
   type Locale,
 } from "@/lib/i18n";
-import "../globals.css";
+import "./site.css";
 
-const archivo = Archivo({
+const display = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-archivo",
+  weight: ["500", "600"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const inter = Inter({
+const text = Hanken_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const instrument = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--font-instrument",
+  weight: ["400", "500", "600"],
+  variable: "--font-text",
   display: "swap",
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eaf4f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#060b12" },
-  ],
+  themeColor: "#0b2530",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -128,34 +109,13 @@ export default async function LocaleLayout({
   const dictionary = getDictionary(locale);
 
   return (
-    <html
-      lang={htmlLang[locale]}
-      className={`${archivo.variable} ${inter.variable} ${instrument.variable}`}
-      data-mood="day"
-      suppressHydrationWarning
-    >
+    <html lang={htmlLang[locale]} className={`${display.variable} ${text.variable}`}>
       <body>
-        <LocaleProvider lang={locale}>
-          <JourneyProvider>
-            <a href="#main" className="skip-link">
-              {dictionary.common.a11y.skipToContent}
-            </a>
-
-            <Sky />
-            <SmoothScroll />
-            <PageLoader />
-            <CustomCursor />
-
-            <ScrollProgress />
-            <Navbar />
-            <JourneyRail />
-
-            <main id="main">{children}</main>
-
-            <MobileActionBar />
-            <Analytics />
-          </JourneyProvider>
-        </LocaleProvider>
+        <a href="#main" className="skip-link">
+          {dictionary.site.a11y.skipToContent}
+        </a>
+        {children}
+        <Analytics />
       </body>
     </html>
   );

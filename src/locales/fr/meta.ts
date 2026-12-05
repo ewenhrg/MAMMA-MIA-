@@ -14,7 +14,7 @@ export const meta: Translated<Meta> = {
     "restaurant Hurghada",
     "lounge Hurghada",
     "Mamma Mia Hurghada",
-    "cocktails sans alcool Hurghada",
+    "café et jus frais Hurghada",
     "chicha Hurghada",
     "restaurant sans réservation Hurghada",
     "terrasse vue mer Hurghada",
