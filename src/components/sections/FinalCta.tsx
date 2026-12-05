@@ -4,15 +4,15 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { Instagram, WhatsApp } from "@/components/ui/Icons";
+import { Instagram, WhatsApp, Pin } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import { RevealLine, parseAccents, plainText } from "@/components/ui/Reveal";
 import { Palm, StringLights } from "@/components/ui/Silhouettes";
-import { hasReservationLink, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 
 /** The last full-height beat before the footer: badge, invitation, two ways in. */
 export function FinalCta() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
@@ -80,15 +80,15 @@ export function FinalCta() {
           transition={{ delay: 0.28, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         >
           <Cta
-            href={hasReservationLink ? reservationHref(lang) : "#contact"}
-            external={hasReservationLink}
+            href={visitHref}
+            external={visitIsExternal}
             cursorLabel={t.common.cursor.open}
-            icon={<WhatsApp className="h-4 w-4" />}
+            icon={<Pin className="h-4 w-4" />}
             className="btn--pulse"
           >
-            {t.common.actions.book}
+            {t.common.actions.visit}
           </Cta>
-          {hasReservationLink ? (
+          {hasWhatsapp ? (
             <Cta
               href={whatsappHref}
               external

@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { Instagram, Snapchat, TikTok, WhatsApp } from "@/components/ui/Icons";
+import { Instagram, Snapchat, TikTok, WhatsApp, Pin } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
-import { navigation, siteConfig, hasReservationLink, reservationHref, whatsappHref } from "@/config/site";
+import { navigation, siteConfig, hasWhatsapp, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 import { useScrollLock } from "@/lib/hooks";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
@@ -29,7 +29,7 @@ export function MobileMenu({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   useScrollLock(open);
 
   useEffect(() => {
@@ -129,13 +129,13 @@ export function MobileMenu({
             </div>
 
             <Cta
-              href={hasReservationLink ? reservationHref(lang) : "#contact"}
-              external={hasReservationLink}
+              href={visitHref}
+              external={visitIsExternal}
               onClick={onClose}
               className="w-full"
-              icon={<WhatsApp className="h-4 w-4" />}
+              icon={<Pin className="h-4 w-4" />}
             >
-              {t.common.actions.book}
+              {t.common.actions.visit}
             </Cta>
 
             <div className="mt-4 grid grid-cols-2 gap-3">
@@ -159,7 +159,7 @@ export function MobileMenu({
                 <TikTok className="h-4 w-4" />
                 {t.common.actions.tiktok}
               </a>
-              {hasReservationLink ? (
+              {hasWhatsapp ? (
                 <a
                   href={whatsappHref}
                   target="_blank"

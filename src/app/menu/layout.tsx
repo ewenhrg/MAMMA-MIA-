@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: `Menu — ${siteConfig.shortName}`,
-  description: "Day menu · Mamma Mia Beach Club, Hurghada",
+  description: "Menu · Mamma Mia Restaurant & Lounge, Hurghada",
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   alternates: { canonical: "/menu" },
 };

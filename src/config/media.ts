@@ -68,18 +68,18 @@ export const media = {
   sunset: { scene: "sunset" },
   nightlife: {
     scene: "night",
-    src: "/photos/night-01.png",
+    src: "/photos/shisha-guest-01.jpg",
     alt: {
-      en: "A night at Mamma Mia, with the crowd and the lights on",
-      fr: "Une soirée chez Mamma Mia, foule et lumières",
+      en: "Guest relaxing with shisha on the sea-facing terrace in the evening",
+      fr: "Invitée détendue avec une chicha sur la terrasse face à la mer, le soir",
     },
   },
   nightlifeDetail: {
     scene: "night",
-    src: "/photos/night-02.png",
+    src: "/photos/lounge-02.png",
     alt: {
-      en: "Dancing at Mamma Mia after dark",
-      fr: "Ambiance dancefloor chez Mamma Mia",
+      en: "Lounge armchairs on the terrace, between the indoor room and the sea",
+      fr: "Fauteuils lounge en terrasse, entre la salle intérieure et la mer",
     },
   },
   sports: {
@@ -220,40 +220,20 @@ export const gallery: GalleryItem[] = [
     },
   },
   {
-    id: "g8",
-    category: "nights",
-    scene: "night",
-    feature: true,
-    src: "/photos/night-01.png",
-    alt: {
-      en: "A night at Mamma Mia, with the crowd and the lights on",
-      fr: "Une soirée chez Mamma Mia, foule et lumières",
-    },
-  },
-  {
-    id: "g9",
-    category: "nights",
-    scene: "night",
-    src: "/photos/night-02.png",
-    alt: {
-      en: "Dancing at Mamma Mia after dark",
-      fr: "Ambiance dancefloor chez Mamma Mia",
-    },
-  },
-  {
     id: "g10",
     category: "lounge",
     scene: "shisha",
     src: "/photos/shisha-01.png",
     alt: {
-      en: "Shisha on a reserved table at Mamma Mia",
-      fr: "Chicha sur une table réservée chez Mamma Mia",
+      en: "Shisha served in the lounge at Mamma Mia",
+      fr: "Chicha servie dans le lounge de Mamma Mia",
     },
   },
   {
     id: "g10b",
     category: "lounge",
     scene: "shisha",
+    feature: true,
     src: "/photos/shisha-guest-01.jpg",
     alt: {
       en: "Guest with shisha on the night terrace",
@@ -288,16 +268,6 @@ export const gallery: GalleryItem[] = [
     alt: {
       en: "Football on a large screen at Mamma Mia",
       fr: "Match de football sur grand écran chez Mamma Mia",
-    },
-  },
-  {
-    id: "g12",
-    category: "nights",
-    scene: "night",
-    src: "/photos/night-03.jpg",
-    alt: {
-      en: "A couple enjoying a night out at Mamma Mia",
-      fr: "Un couple qui profite d'une soirée chez Mamma Mia",
     },
   },
 ];

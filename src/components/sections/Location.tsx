@@ -5,7 +5,7 @@ import { Cta } from "@/components/ui/Cta";
 import { Pin, WhatsApp } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { hasReservationLink, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 
 /**
  * Contact and location.
@@ -14,7 +14,7 @@ import { hasReservationLink, reservationHref, siteConfig, whatsappHref } from "@
  * confirmed. Phone / WhatsApp is wired to +201208185554.
  */
 export function Location() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const { location } = t.home;
   const { contact } = siteConfig;
 
@@ -88,15 +88,15 @@ export function Location() {
           <Reveal delay={0.16}>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Cta
-                href={hasReservationLink ? reservationHref(lang) : siteConfig.social.instagramUrl}
-                external
+                href={visitHref}
+                external={visitIsExternal}
                 cursorLabel={t.common.cursor.open}
-                icon={<WhatsApp className="h-4 w-4" />}
+                icon={<Pin className="h-4 w-4" />}
               >
-                {t.common.actions.book}
+                {t.common.actions.openMaps}
               </Cta>
 
-              {hasReservationLink ? (
+              {hasWhatsapp ? (
                 <Cta
                   href={whatsappHref}
                   external
@@ -105,18 +105,6 @@ export function Location() {
                   icon={<WhatsApp className="h-4 w-4" />}
                 >
                   {t.common.actions.whatsapp}
-                </Cta>
-              ) : null}
-
-              {contact.googleMapsUrl ? (
-                <Cta
-                  href={contact.googleMapsUrl}
-                  external
-                  variant="ghost"
-                  cursorLabel={t.common.cursor.open}
-                  icon={<Pin className="h-4 w-4" />}
-                >
-                  {t.common.actions.openMaps}
                 </Cta>
               ) : null}
             </div>

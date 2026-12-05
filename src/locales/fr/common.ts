@@ -7,13 +7,13 @@ export const common: Translated<Common> = {
     experience: "L'expérience",
     food: "Cuisine",
     drinks: "Boissons",
-    events: "Événements",
+    lounge: "Lounge",
     gallery: "Galerie",
     contact: "Contact",
   },
   actions: {
-    book: "Réserver une table",
-    bookShort: "Réserver",
+    visit: "Venez sans réserver",
+    visitShort: "Itinéraire",
     discover: "Découvrir Mamma Mia",
     followInstagram: "Nous suivre sur Instagram",
     followTikTok: "Nous suivre sur TikTok",
@@ -36,7 +36,7 @@ export const common: Translated<Common> = {
   chapters: {
     day: "Jour",
     sunset: "Coucher de soleil",
-    night: "Nuit",
+    night: "Soir",
   },
   language: {
     label: "Langue",
@@ -48,7 +48,7 @@ export const common: Translated<Common> = {
     comingSoon: "Bientôt disponible",
     noEvents: "Aucun événement annoncé pour le moment",
     noEventsBody:
-      "Nos prochaines soirées sont en préparation. Suivez-nous sur Instagram pour être les premiers informés.",
+      "Rien d'annoncé pour le moment. Suivez-nous sur Instagram pour être les premiers informés.",
     photosComingSoon: "Photos bientôt disponibles",
     photosComingSoonBody:
       "Notre galerie est en cours de shooting. En attendant, les images les plus fraîches de Mamma Mia sont sur notre Instagram.",
@@ -61,7 +61,7 @@ export const common: Translated<Common> = {
     footerNavigation: "Navigation du pied de page",
     languageSwitcher: "Sélecteur de langue",
     loading: "Chargement de Mamma Mia",
-    decorativeScene: "Illustration d'ambiance de plage",
+    decorativeScene: "Illustration d'ambiance en bord de mer",
     gallerySlide: "Image de la galerie",
     lightbox: "Visionneuse de la galerie",
     progress: "Progression de la journée",
@@ -74,7 +74,7 @@ export const common: Translated<Common> = {
   },
   footer: {
     rights: "Tous droits réservés.",
-    credit: "Beach club, restaurant et lounge à Hurghada, Égypte.",
+    credit: "Restaurant et lounge chicha face à la mer à Hurghada, Égypte. Sans réservation.",
     explore: "Explorer",
     connect: "Nous suivre",
     visit: "Nous trouver",

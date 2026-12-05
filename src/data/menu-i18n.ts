@@ -107,7 +107,7 @@ const arabicItems = (n: number) => {
 
 export const MENU_UI: Record<MenuLang, MenuUi> = {
   en: {
-    tagline: "Beach Club · Restaurant · Hurghada",
+    tagline: "Restaurant & Lounge · Hurghada",
     tax: "Tax +14%",
     drinks: "Drinks",
     food: "Food",
@@ -137,7 +137,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     desserts: "Desserts",
   },
   fr: {
-    tagline: "Beach Club · Restaurant · Hurghada",
+    tagline: "Restaurant & Lounge · Hurghada",
     tax: "Taxe +14 %",
     drinks: "Boissons",
     food: "Cuisine",
@@ -167,7 +167,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     desserts: "Desserts",
   },
   es: {
-    tagline: "Beach Club · Restaurante · Hurghada",
+    tagline: "Restaurante & Lounge · Hurghada",
     tax: "Impuesto +14 %",
     drinks: "Bebidas",
     food: "Comida",
@@ -197,7 +197,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     desserts: "Postres",
   },
   de: {
-    tagline: "Beach Club · Restaurant · Hurghada",
+    tagline: "Restaurant & Lounge · Hurghada",
     tax: "Steuer +14 %",
     drinks: "Getränke",
     food: "Speisen",
@@ -227,7 +227,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     desserts: "Desserts",
   },
   ru: {
-    tagline: "Beach Club · Ресторан · Хургада",
+    tagline: "Ресторан & Лаунж · Хургада",
     tax: "Налог +14%",
     drinks: "Напитки",
     food: "Еда",
@@ -257,7 +257,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     desserts: "Десерты",
   },
   ar: {
-    tagline: "بيتش كلوب · مطعم · الغردقة",
+    tagline: "مطعم ولاونج · الغردقة",
     tax: "ضريبة ‎+14%",
     drinks: "مشروبات",
     food: "أكل",

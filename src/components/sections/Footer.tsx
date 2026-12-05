@@ -3,12 +3,12 @@
 import { LanguageSwitcher } from "@/components/chrome/LanguageSwitcher";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { ArrowUpRight, Instagram, Snapchat, TikTok, WhatsApp } from "@/components/ui/Icons";
+import { ArrowUpRight, Instagram, Snapchat, TikTok, WhatsApp, Pin } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
-import { hasReservationLink, navigation, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, navigation, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 
 export function Footer() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const year = new Date().getFullYear();
 
   return (
@@ -25,13 +25,13 @@ export function Footer() {
 
             <div className="mt-8 max-w-xs">
               <Cta
-                href={hasReservationLink ? reservationHref(lang) : "#contact"}
-                external={hasReservationLink}
+                href={visitHref}
+                external={visitIsExternal}
                 size="sm"
                 className="w-full"
-                icon={<WhatsApp className="h-4 w-4" />}
+                icon={<Pin className="h-4 w-4" />}
               >
-                {t.common.actions.book}
+                {t.common.actions.visit}
               </Cta>
             </div>
           </div>
@@ -79,7 +79,7 @@ export function Footer() {
                   <ArrowUpRight className="h-3 w-3 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
               </li>
-              {hasReservationLink ? (
+              {hasWhatsapp ? (
                 <li>
                   <a
                     href={whatsappHref}

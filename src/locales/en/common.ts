@@ -4,13 +4,13 @@ export const common = {
     experience: "Experience",
     food: "Food",
     drinks: "Drinks",
-    events: "Events",
+    lounge: "Lounge",
     gallery: "Gallery",
     contact: "Contact",
   },
   actions: {
-    book: "Book your table",
-    bookShort: "Book",
+    visit: "Come by — no booking",
+    visitShort: "Directions",
     discover: "Discover Mamma Mia",
     followInstagram: "Follow us on Instagram",
     followTikTok: "Follow us on TikTok",
@@ -33,7 +33,7 @@ export const common = {
   chapters: {
     day: "Day",
     sunset: "Sunset",
-    night: "Night",
+    night: "Evening",
   },
   language: {
     label: "Language",
@@ -45,7 +45,7 @@ export const common = {
     comingSoon: "Coming soon",
     noEvents: "No events announced yet",
     noEventsBody:
-      "Our next nights are being planned right now. Follow us on Instagram to be the first to know.",
+      "Nothing announced yet. Follow us on Instagram to be the first to know.",
     photosComingSoon: "Photos coming soon",
     photosComingSoonBody:
       "Our gallery is being shot right now. In the meantime, the freshest pictures of Mamma Mia live on our Instagram.",
@@ -58,7 +58,7 @@ export const common = {
     footerNavigation: "Footer navigation",
     languageSwitcher: "Language switcher",
     loading: "Loading Mamma Mia",
-    decorativeScene: "Illustrated beach atmosphere",
+    decorativeScene: "Illustrated seaside atmosphere",
     gallerySlide: "Gallery image",
     lightbox: "Gallery viewer",
     progress: "Progress through the day",
@@ -71,7 +71,7 @@ export const common = {
   },
   footer: {
     rights: "All rights reserved.",
-    credit: "Beach club, restaurant and lounge in Hurghada, Egypt.",
+    credit: "Restaurant and shisha lounge facing the sea in Hurghada, Egypt. No booking needed.",
     explore: "Explore",
     connect: "Connect",
     visit: "Visit",

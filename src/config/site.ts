@@ -12,7 +12,7 @@ const env = (value: string | undefined) => (value ?? "").trim();
 export const siteConfig = {
   name: "Mamma Mia Restaurant & Lounge",
   shortName: "Mamma Mia",
-  tagline: "Beach Club • Restaurant • Lounge",
+  tagline: "Restaurant • Shisha Lounge • Sea View",
   city: "Hurghada",
   country: "Egypt",
   location: "Hurghada, Egypt",
@@ -55,27 +55,22 @@ export const siteConfig = {
 } as const;
 
 /**
- * Book CTAs open WhatsApp with a short reservation message.
- * The WhatsApp icon opens the same chat without a preset text.
+ * No booking needed: guests walk in, day or evening. The main CTA therefore
+ * opens directions (Google Maps) instead of a reservation message.
+ * The WhatsApp icon still opens a plain chat for questions.
  */
 export const whatsappHref = siteConfig.contact.whatsappUrl;
-export const hasReservationLink = Boolean(whatsappHref);
+export const hasWhatsapp = Boolean(whatsappHref);
 
-export const reservationHref = (lang: "en" | "fr" = "en") => {
-  if (!whatsappHref) return "#contact";
-  const text =
-    lang === "fr"
-      ? "Bonjour Mamma Mia, je voudrais réserver une table."
-      : "Hi Mamma Mia, I would like to book a table.";
-  return `${whatsappHref}?text=${encodeURIComponent(text)}`;
-};
+export const visitHref = siteConfig.contact.googleMapsUrl || "#contact";
+export const visitIsExternal = Boolean(siteConfig.contact.googleMapsUrl);
 
 export type NavKey =
   | "home"
   | "experience"
   | "food"
   | "drinks"
-  | "events"
+  | "lounge"
   | "gallery"
   | "contact";
 
@@ -84,7 +79,7 @@ export const navigation: { key: NavKey; hash: string }[] = [
   { key: "experience", hash: "#experience" },
   { key: "food", hash: "#food" },
   { key: "drinks", hash: "#drinks" },
-  { key: "events", hash: "#events" },
+  { key: "lounge", hash: "#shisha" },
   { key: "gallery", hash: "#gallery" },
   { key: "contact", hash: "#contact" },
 ];

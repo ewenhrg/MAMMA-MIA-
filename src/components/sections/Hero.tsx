@@ -11,17 +11,17 @@ import {
 } from "framer-motion";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { ArrowDown, ArrowUpRight, WhatsApp } from "@/components/ui/Icons";
+import { ArrowDown, WhatsApp, Pin } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import { parseAccents, plainText } from "@/components/ui/Reveal";
 import { Birds, Bucket, Lounger, Palm, Parasol } from "@/components/ui/Silhouettes";
-import { hasReservationLink, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 import { usePointerFine } from "@/lib/hooks";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Hero() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const reduced = useReducedMotion();
   const fine = usePointerFine();
   const ref = useRef<HTMLElement>(null);
@@ -203,12 +203,23 @@ export function Hero() {
         </h1>
 
         <motion.p
-          className="t-lead text-pretty mt-4 max-w-[28ch] text-[color:var(--fg-soft)] sm:mt-5 sm:max-w-[42ch]"
+          className="t-lead text-pretty mt-4 max-w-[34ch] text-[color:var(--fg-soft)] sm:mt-5 sm:max-w-[48ch]"
           initial={reduced ? undefined : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1, duration: 1, ease }}
         >
           {t.home.hero.lead}
+        </motion.p>
+
+        {/* Walk-in reassurance: no booking needed, day or evening. */}
+        <motion.p
+          className="mt-4 inline-flex items-center gap-2 rounded-full border border-[color:var(--hairline)] bg-[color:var(--shell)]/50 px-4 py-2 text-[0.7rem] font-semibold tracking-[0.12em] text-[color:var(--fg)] uppercase backdrop-blur-sm sm:mt-5"
+          initial={reduced ? undefined : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.08, duration: 0.9, ease }}
+        >
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--accent)]" aria-hidden="true" />
+          {t.home.hero.walkIn}
         </motion.p>
 
         <motion.div
@@ -218,21 +229,15 @@ export function Hero() {
           transition={{ delay: 1.15, duration: 1, ease }}
         >
           <Cta
-            href={hasReservationLink ? reservationHref(lang) : "#contact"}
-            external={hasReservationLink}
+            href={visitHref}
+            external={visitIsExternal}
             cursorLabel={t.common.cursor.open}
-            icon={
-              hasReservationLink ? (
-                <WhatsApp className="h-4 w-4" />
-              ) : (
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              )
-            }
+            icon={<Pin className="h-3.5 w-3.5" />}
             className="btn--pulse"
           >
-            {t.common.actions.book}
+            {t.common.actions.visit}
           </Cta>
-          {hasReservationLink ? (
+          {hasWhatsapp ? (
             <Cta
               href={whatsappHref}
               external

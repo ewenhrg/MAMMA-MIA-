@@ -4,14 +4,14 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useState } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Instagram, TikTok, WhatsApp } from "@/components/ui/Icons";
-import { hasReservationLink, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 
 /**
  * Fixed quick actions on small screens. It stays out of the way until the
  * visitor has left the hero, and sits above the home indicator on iOS.
  */
 export function MobileActionBar() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const { scrollY } = useScroll();
   const [shown, setShown] = useState(false);
 
@@ -55,7 +55,7 @@ export function MobileActionBar() {
           <TikTok className="h-4.5 w-4.5" />
         </a>
 
-        {hasReservationLink ? (
+        {hasWhatsapp ? (
           <a
             href={whatsappHref}
             target="_blank"
@@ -69,14 +69,14 @@ export function MobileActionBar() {
         ) : null}
 
         <a
-          href={hasReservationLink ? reservationHref(lang) : "#contact"}
-          {...(hasReservationLink
+          href={visitHref}
+          {...(visitIsExternal
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
           tabIndex={shown ? 0 : -1}
           className="flex h-11 flex-1 items-center justify-center rounded-full bg-gradient-to-r from-sunset to-gold px-3 text-[0.7rem] font-semibold tracking-[0.14em] text-cream uppercase"
         >
-          {t.common.actions.bookShort}
+          {t.common.actions.visitShort}
         </a>
       </div>
     </motion.div>

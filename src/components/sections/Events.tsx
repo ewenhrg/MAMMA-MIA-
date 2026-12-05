@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { ArrowUpRight, Instagram, WhatsApp } from "@/components/ui/Icons";
+import { Instagram, Pin } from "@/components/ui/Icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { Scene } from "@/components/ui/Scene";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { upcomingEvents, type VenueEvent } from "@/config/events";
-import { hasReservationLink, reservationHref, siteConfig } from "@/config/site";
+import { siteConfig, visitHref, visitIsExternal } from "@/config/site";
 import { useSpotlight } from "@/lib/hooks";
 import { formatEventDate } from "@/lib/utils";
 
@@ -59,17 +59,11 @@ function EventCard({ event, index }: { event: VenueEvent; index: number }) {
           </p>
           <div className="mt-6">
             <Cta
-              href={hasReservationLink ? reservationHref(lang) : "#contact"}
-              external={hasReservationLink}
+              href={visitHref}
+              external={visitIsExternal}
               variant="ghost"
               size="sm"
-              icon={
-                hasReservationLink ? (
-                  <WhatsApp className="h-3.5 w-3.5" />
-                ) : (
-                  <ArrowUpRight className="h-3 w-3" />
-                )
-              }
+              icon={<Pin className="h-3.5 w-3.5" />}
             >
               {t.home.events.reserve}
             </Cta>

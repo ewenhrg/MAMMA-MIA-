@@ -1,6 +1,5 @@
 import { Beach } from "@/components/sections/Beach";
 import { Drinks } from "@/components/sections/Drinks";
-import { Events } from "@/components/sections/Events";
 import { Experience } from "@/components/sections/Experience";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { Food } from "@/components/sections/Food";
@@ -39,10 +38,12 @@ function StructuredData({ lang }: { lang: "en" | "fr" }) {
       siteConfig.social.snapchatUrl,
     ].filter(Boolean),
     amenityFeature: [
-      { "@type": "LocationFeatureSpecification", name: "Private beach", value: true },
-      { "@type": "LocationFeatureSpecification", name: "Shisha", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Sea view terrace", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Indoor and outdoor seating", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Shisha lounge", value: true },
       { "@type": "LocationFeatureSpecification", name: "Live sport on large screens", value: true },
     ],
+    acceptsReservations: false,
     ...(siteConfig.contact.phone ? { telephone: siteConfig.contact.phone } : {}),
     ...(siteConfig.contact.googleMapsUrl ? { hasMap: siteConfig.contact.googleMapsUrl } : {}),
   };
@@ -70,9 +71,9 @@ export default async function HomePage({
       {/* Day */}
       <Hero />
       <Experience />
-      <Beach />
       <Food />
       <Drinks />
+      <Beach />
 
       {/* Golden hour */}
       <Shisha />
@@ -81,7 +82,6 @@ export default async function HomePage({
       {/* Night */}
       <Nightlife />
       <Sports />
-      <Events />
       <Gallery />
       <Social />
       <Location />

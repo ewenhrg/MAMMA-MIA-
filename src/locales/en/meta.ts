@@ -1,22 +1,22 @@
 export const meta = {
-  title: "Mamma Mia Restaurant & Lounge | Beach Club in Hurghada",
+  title: "Mamma Mia Restaurant & Lounge | Restaurant & Shisha Lounge by the Sea in Hurghada",
   titleTemplate: "%s | Mamma Mia Hurghada",
   description:
-    "Beach club, restaurant and lounge in Hurghada, Egypt. Private beach, food served all day, virgin cocktails, shisha, evening atmosphere and live football on two large screens.",
+    "Quality restaurant and shisha lounge facing the Red Sea in Hurghada, Egypt. Lunch, dinner or just a drink, indoors or on the sea-view terrace. No booking needed, day or evening.",
   ogTitle: "Mamma Mia Restaurant & Lounge — Hurghada",
   ogDescription:
-    "Beach days. Sunset moods. Good food. Great nights. Private beach, restaurant, virgin cocktails, shisha and live sport in Hurghada, Egypt.",
+    "Fine food, shisha lounge and a drink facing the sea in Hurghada. Indoor room or terrace — no booking needed, just come by.",
   keywords: [
-    "beach club Hurghada",
+    "sea view restaurant Hurghada",
     "restaurant Hurghada",
     "lounge Hurghada",
     "Mamma Mia Hurghada",
     "virgin cocktails Hurghada",
     "shisha Hurghada",
-    "football Hurghada",
-    "private beach Egypt",
+    "restaurant no reservation Hurghada",
+    "terrace sea view Hurghada",
   ],
-  imageAlt: "Mamma Mia Restaurant & Lounge, beach club in Hurghada",
+  imageAlt: "Mamma Mia Restaurant & Lounge, restaurant and shisha lounge by the sea in Hurghada",
 } as const;
 
 export type Meta = typeof meta;

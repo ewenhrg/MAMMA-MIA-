@@ -4,16 +4,16 @@ import { useEffect, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useLocale } from "@/components/providers/LocaleProvider";
 import { Cta } from "@/components/ui/Cta";
-import { ArrowUpRight, Instagram, TikTok, WhatsApp } from "@/components/ui/Icons";
+import { Instagram, TikTok, WhatsApp, Pin } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
-import { hasReservationLink, navigation, reservationHref, siteConfig, whatsappHref } from "@/config/site";
+import { hasWhatsapp, navigation, siteConfig, visitHref, visitIsExternal, whatsappHref } from "@/config/site";
 import { useMediaQuery } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
 
 export function Navbar() {
-  const { t, lang } = useLocale();
+  const { t } = useLocale();
   const { scrollY } = useScroll();
   const desktop = useMediaQuery("(min-width: 1024px)");
   const [scrolled, setScrolled] = useState(false);
@@ -149,7 +149,7 @@ export function Navbar() {
               <TikTok className="h-4 w-4" />
             </a>
 
-            {hasReservationLink ? (
+            {hasWhatsapp ? (
               <a
                 href={whatsappHref}
                 target="_blank"
@@ -163,19 +163,13 @@ export function Navbar() {
             ) : null}
 
             <Cta
-              href={hasReservationLink ? reservationHref(lang) : "#contact"}
-              external={hasReservationLink}
+              href={visitHref}
+              external={visitIsExternal}
               size="sm"
               className="hidden md:inline-flex"
-              icon={
-                hasReservationLink ? (
-                  <WhatsApp className="h-3.5 w-3.5" />
-                ) : (
-                  <ArrowUpRight className="h-3 w-3" />
-                )
-              }
+              icon={<Pin className="h-3.5 w-3.5" />}
             >
-              {t.common.actions.book}
+              {t.common.actions.visit}
             </Cta>
 
             <button
