@@ -37,7 +37,7 @@ export const site: Translated<Site> = {
       },
     ],
     info: [
-      { strong: "8:00 – 3:00", text: "без перерыва" },
+      { strong: "8:00 – 3:00", text: "ежедневно" },
       { strong: "Без брони", text: "мы вас посадим" },
       { strong: "Зал или терраса", text: "с видом на море" },
     ],
@@ -130,7 +130,7 @@ export const site: Translated<Site> = {
     addressLabel: "Адрес",
     address: "Центр Хургады, рядом с мариной",
     hoursLabel: "Часы работы",
-    hours: "С 8:00 до 3:00, без перерыва",
+    hours: "С 8:00 до 3:00, ежедневно",
     questionLabel: "Вопрос",
     whatsapp: "WhatsApp",
     followLabel: "Мы в соцсетях",
@@ -142,7 +142,7 @@ export const site: Translated<Site> = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Часы работы",
-    hoursLines: ["8:00 – 3:00, без перерыва", "Без брони"],
+    hoursLines: ["8:00 – 3:00, ежедневно", "Без брони"],
     addressTitle: "Адрес",
     addressLines: ["Центр Хургады,", "рядом с мариной"],
     directions: "Маршрут",

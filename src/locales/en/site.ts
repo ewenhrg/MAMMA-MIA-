@@ -38,7 +38,7 @@ export const site = {
       },
     ],
     info: [
-      { strong: "8 am – 3 am", text: "open non-stop" },
+      { strong: "8 am – 3 am", text: "open every day" },
       { strong: "No booking", text: "we'll seat you" },
       { strong: "Inside or out", text: "with a sea view" },
     ],
@@ -131,7 +131,7 @@ export const site = {
     addressLabel: "Address",
     address: "Hurghada city centre, near the marina",
     hoursLabel: "Opening hours",
-    hours: "From 8 am to 3 am, non-stop",
+    hours: "From 8 am to 3 am, every day",
     questionLabel: "A question",
     whatsapp: "WhatsApp",
     followLabel: "Follow us",
@@ -143,7 +143,7 @@ export const site = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Opening hours",
-    hoursLines: ["8 am – 3 am, non-stop", "No booking"],
+    hoursLines: ["8 am – 3 am, every day", "No booking"],
     addressTitle: "Address",
     addressLines: ["Hurghada city centre,", "near the marina"],
     directions: "Directions",

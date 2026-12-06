@@ -37,7 +37,7 @@ export const site: Translated<Site> = {
       },
     ],
     info: [
-      { strong: "8 – 3 Uhr", text: "durchgehend geöffnet" },
+      { strong: "8 – 3 Uhr", text: "täglich geöffnet" },
       { strong: "Ohne Reservierung", text: "wir finden Ihren Platz" },
       { strong: "Drinnen oder draußen", text: "mit Meerblick" },
     ],
@@ -130,7 +130,7 @@ export const site: Translated<Site> = {
     addressLabel: "Adresse",
     address: "Zentrum von Hurghada, nahe der Marina",
     hoursLabel: "Öffnungszeiten",
-    hours: "Von 8 bis 3 Uhr morgens, durchgehend",
+    hours: "Von 8 bis 3 Uhr morgens, täglich",
     questionLabel: "Eine Frage",
     whatsapp: "WhatsApp",
     followLabel: "Folgen",
@@ -142,7 +142,7 @@ export const site: Translated<Site> = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Öffnungszeiten",
-    hoursLines: ["8 – 3 Uhr, durchgehend", "Ohne Reservierung"],
+    hoursLines: ["8 – 3 Uhr, täglich", "Ohne Reservierung"],
     addressTitle: "Adresse",
     addressLines: ["Zentrum von Hurghada,", "nahe der Marina"],
     directions: "Route",
