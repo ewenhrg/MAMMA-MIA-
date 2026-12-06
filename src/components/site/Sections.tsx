@@ -31,9 +31,6 @@ export function SiteHeader({ t, lang }: { t: Copy; lang: Locale }) {
   return (
     <header className="top">
       <div className="wrap">
-        <a className="brand" href={`/${lang}`} aria-label={t.a11y.home}>
-          <Image src="/brand/sun-mark.png" alt="" width={664} height={350} priority />
-        </a>
         <nav className="lang" aria-label={t.a11y.language}>
           {locales.map((locale) => (
             <a
