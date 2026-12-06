@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Hanken_Grotesk } from "next/font/google";
+import { Forum, Jost } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import "../globals.css";
 
-/* Same type as the public site: Cormorant Garamond titles, Hanken Grotesk text.
+/* Same type as the public site: Forum titles, Jost text.
    They are wired into the Tailwind font tokens through the inline style below. */
-const display = Cormorant_Garamond({
+const display = Forum({
   subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700"],
+  weight: "400",
   variable: "--font-menu-display",
   display: "swap",
 });
 
-const text = Hanken_Grotesk({
-  subsets: ["latin"],
+const text = Jost({
+  subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-menu-text",
   display: "swap",
@@ -23,6 +23,8 @@ const text = Hanken_Grotesk({
 const fontTokens = {
   "--font-display": "var(--font-menu-display), Georgia, serif",
   "--font-body": "var(--font-menu-text), system-ui, sans-serif",
+  // Forum has a single weight: never fake a bold version of it.
+  fontSynthesisWeight: "none",
 } as React.CSSProperties;
 
 export const viewport: Viewport = {

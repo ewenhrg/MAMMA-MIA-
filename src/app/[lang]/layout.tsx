@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Hanken_Grotesk } from "next/font/google";
+import { Forum, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { siteConfig } from "@/config/site";
@@ -13,16 +13,17 @@ import {
 } from "@/lib/i18n";
 import "./site.css";
 
-const display = Cormorant_Garamond({
+/* Forum echoes the Roman capitals of the logo; Jost echoes its "BEACH CLUB".
+   Both cover Cyrillic for the Russian pages. */
+const display = Forum({
   subsets: ["latin", "cyrillic"],
-  weight: ["500", "600"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
 
-// Hanken Grotesk has no basic Cyrillic: Russian body text falls back to system-ui.
-const text = Hanken_Grotesk({
-  subsets: ["latin"],
+const text = Jost({
+  subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600"],
   variable: "--font-text",
   display: "swap",
