@@ -10,6 +10,11 @@ export const site = {
     quick: "Quick access",
   },
 
+  status: {
+    open: "We're open now",
+    closed: "Closed now, opens at 8 am",
+  },
+
   hero: {
     logoAlt: "Mamma Mia Beach Club",
     lead: "Restaurant and shisha lounge facing the Red Sea in Hurghada. Come for lunch, dinner, a shisha or just a drink, indoors or on the terrace. No booking needed.",
@@ -79,7 +84,7 @@ export const site = {
 
   lounge: {
     title: "The shisha lounge, calm, facing the sea.",
-    lead: "Deep armchairs, carefully prepared shisha and time to enjoy it. Settle in after dinner, or just for the evening.",
+    lead: "Deep armchairs, carefully prepared shisha and time to enjoy it. Settle in after dinner, or just for the evening. In the background, French music and afro house.",
     photoAlt: "A guest with a shisha on the terrace, in the evening",
     facts: [
       { term: "Until 3 am", text: "Shisha is served all night" },

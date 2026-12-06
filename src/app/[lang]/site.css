@@ -122,6 +122,20 @@ a { color: inherit; }
 .hero__info strong { font-family: var(--display); font-weight: 600; font-size: 1.5rem; color: var(--gold); margin-right: 0.45rem; }
 .hero__info span { color: rgba(246, 247, 245, 0.75); font-size: 0.97rem; }
 
+/* Open now / Closed (Hurghada time), see OpenStatus.tsx. */
+.status { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; }
+.status i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: currentColor; flex: none; }
+.status--open i { background: #3ccf7a; box-shadow: 0 0 0 4px rgba(60, 207, 122, 0.18); }
+.status--closed i { background: #e0675a; }
+.hero__info .status--open { color: #8fe3b3; }
+.hero__info .status--closed { color: #f0a39a; }
+.info .status--open { color: #1d7a45; }
+.info .status--closed { color: #a8392d; }
+@media (prefers-reduced-motion: no-preference) {
+  .status--open i { animation: pulse 2.4s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(60, 207, 122, 0); } }
+
 /* Hero entrance plays right after the loader lifts, or at once when the
    loader was already seen during this visit. */
 .hero { --intro: 2.35s; }

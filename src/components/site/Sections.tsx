@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { OpenStatus } from "@/components/site/OpenStatus";
 import { siteConfig } from "@/config/site";
 import { locales, type Dict, type Locale } from "@/lib/i18n";
 
@@ -110,10 +111,14 @@ export function Hero({ t }: { t: Copy }) {
 
       <div className="hero__info">
         <ul className="wrap">
-          {t.hero.info.map((item) => (
+          {t.hero.info.map((item, index) => (
             <li key={item.strong}>
               <strong>{item.strong}</strong>
-              <span>{item.text}</span>
+              {index === 0 ? (
+                <OpenStatus open={t.status.open} closed={t.status.closed} fallback={item.text} />
+              ) : (
+                <span>{item.text}</span>
+              )}
             </li>
           ))}
         </ul>
@@ -281,7 +286,11 @@ export function Visit({ t }: { t: Copy }) {
             </div>
             <div>
               <dt>{t.visit.hoursLabel}</dt>
-              <dd>{t.visit.hours}</dd>
+              <dd>
+                {t.visit.hours}
+                <br />
+                <OpenStatus open={t.status.open} closed={t.status.closed} fallback="" />
+              </dd>
             </div>
             <div>
               <dt>{t.visit.questionLabel}</dt>

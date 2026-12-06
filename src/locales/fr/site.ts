@@ -9,6 +9,11 @@ export const site: Translated<Site> = {
     quick: "Accès rapide",
   },
 
+  status: {
+    open: "Nous sommes ouverts actuellement",
+    closed: "Fermé actuellement, ouverture à 8 h",
+  },
+
   hero: {
     logoAlt: "Mamma Mia Beach Club",
     lead: "Restaurant et lounge chicha face à la mer Rouge, à Hurghada. Venez déjeuner, dîner, fumer une chicha ou boire un verre, en salle ou en terrasse. Sans réservation.",
@@ -78,7 +83,7 @@ export const site: Translated<Site> = {
 
   lounge: {
     title: "Le lounge chicha, au calme, face à la mer.",
-    lead: "Des fauteuils profonds, des chichas préparées avec soin, et le temps de les apprécier. On s'y installe après le dîner, ou juste pour la soirée.",
+    lead: "Des fauteuils profonds, des chichas préparées avec soin, et le temps de les apprécier. On s'y installe après le dîner, ou juste pour la soirée. En fond, de la musique française et de l'afro house.",
     photoAlt: "Une cliente avec une chicha sur la terrasse, le soir",
     facts: [
       { term: "Jusqu'à 3 h", text: "La chicha est servie toute la nuit" },
