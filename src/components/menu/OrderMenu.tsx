@@ -37,7 +37,6 @@ const isMenuLang = (value: unknown): value is MenuLang =>
 
 export function OrderMenu() {
   const [cart, setCart] = useState<Cart>({});
-  const [table, setTable] = useState("");
   const [view, setView] = useState<View>("menu");
   const [sectionId, setSectionId] = useState(menuSections[0].id);
   const [activeCategory, setActiveCategory] = useState(menuSections[0].categories[0].id);
@@ -71,7 +70,6 @@ export function OrderMenu() {
         for (const [id, qty] of Object.entries(saved.cart ?? {}))
           if (index.has(id) && typeof qty === "number" && qty > 0) restored[id] = qty;
         setCart(restored);
-        if (typeof saved.table === "string") setTable(saved.table);
       }
     } catch {}
     const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
@@ -81,8 +79,8 @@ export function OrderMenu() {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart, table }));
-  }, [cart, table, hydrated]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ cart }));
+  }, [cart, hydrated]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -436,17 +434,6 @@ export function OrderMenu() {
                     );
                   })}
                 </ul>
-
-                <label className="mt-5 block">
-                  <span className="text-sm font-semibold">{ui.tableLabel}</span>
-                  <input
-                    value={table}
-                    onChange={(e) => setTable(e.target.value.slice(0, 12))}
-                    inputMode="text"
-                    placeholder={ui.tablePlaceholder}
-                    className="mt-2 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base outline-none focus:border-[#d6a84e]"
-                  />
-                </label>
               </>
             )}
           </div>
@@ -494,7 +481,7 @@ export function OrderMenu() {
                   {ui.orderHeading}
                 </p>
                 <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-bold">
-                  {table ? ui.table(table) : ui.customerOrder}
+                  {ui.customerOrder}
                 </p>
               </div>
               <div className="text-end">

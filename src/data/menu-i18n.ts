@@ -70,12 +70,9 @@ export type MenuUi = {
   backToMenu: string;
   myOrder: string;
   emptyOrder: string;
-  tableLabel: string;
-  tablePlaceholder: string;
   showWaiter: string;
   callWaiter: string;
   orderHeading: string;
-  table: (value: string) => string;
   customerOrder: string;
   items: (count: number) => string;
   editOrder: string;
@@ -118,12 +115,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "Menu",
     myOrder: "My order",
     emptyOrder: "Your order is empty.",
-    tableLabel: "Table / sunbed number (optional)",
-    tablePlaceholder: "e.g. 12",
     showWaiter: "Show to the waiter",
     callWaiter: "Call a waiter to show your order on your phone.",
     orderHeading: "Mamma Mia · Order",
-    table: (v) => `Table ${v}`,
     customerOrder: "Customer order",
     items: (n) => `${n} item${n > 1 ? "s" : ""}`,
     editOrder: "Edit order",
@@ -149,12 +143,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "Menu",
     myOrder: "Ma commande",
     emptyOrder: "Votre commande est vide.",
-    tableLabel: "Numéro de table / transat (facultatif)",
-    tablePlaceholder: "ex. 12",
     showWaiter: "Montrer au serveur",
     callWaiter: "Appelez un serveur pour montrer votre commande à l'aide de votre téléphone.",
     orderHeading: "Mamma Mia · Commande",
-    table: (v) => `Table ${v}`,
     customerOrder: "Commande client",
     items: (n) => `${n} article${n > 1 ? "s" : ""}`,
     editOrder: "Modifier",
@@ -180,12 +171,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "Menú",
     myOrder: "Mi pedido",
     emptyOrder: "Tu pedido está vacío.",
-    tableLabel: "Número de mesa / tumbona (opcional)",
-    tablePlaceholder: "p. ej. 12",
     showWaiter: "Mostrar al camarero",
     callWaiter: "Llama a un camarero para mostrar tu pedido con tu teléfono.",
     orderHeading: "Mamma Mia · Pedido",
-    table: (v) => `Mesa ${v}`,
     customerOrder: "Pedido del cliente",
     items: (n) => `${n} artículo${n > 1 ? "s" : ""}`,
     editOrder: "Editar pedido",
@@ -211,12 +199,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "Menü",
     myOrder: "Meine Bestellung",
     emptyOrder: "Deine Bestellung ist leer.",
-    tableLabel: "Tisch- / Liegennummer (optional)",
-    tablePlaceholder: "z. B. 12",
     showWaiter: "Dem Kellner zeigen",
     callWaiter: "Rufen Sie einen Kellner, um Ihre Bestellung auf Ihrem Handy zu zeigen.",
     orderHeading: "Mamma Mia · Bestellung",
-    table: (v) => `Tisch ${v}`,
     customerOrder: "Kundenbestellung",
     items: (n) => `${n} Artikel`,
     editOrder: "Bearbeiten",
@@ -242,12 +227,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "Меню",
     myOrder: "Мой заказ",
     emptyOrder: "Ваш заказ пуст.",
-    tableLabel: "Номер столика / шезлонга (необязательно)",
-    tablePlaceholder: "напр. 12",
     showWaiter: "Показать официанту",
     callWaiter: "Позовите официанта, чтобы показать заказ на телефоне.",
     orderHeading: "Mamma Mia · Заказ",
-    table: (v) => `Столик ${v}`,
     customerOrder: "Заказ гостя",
     items: russianItems,
     editOrder: "Изменить",
@@ -273,12 +255,9 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
     backToMenu: "المنيو",
     myOrder: "طلبي",
     emptyOrder: "طلبك فاضي.",
-    tableLabel: "رقم الترابيزة / الشيزلونج (اختياري)",
-    tablePlaceholder: "مثلاً 12",
     showWaiter: "ورّي الطلب للجرسون",
     callWaiter: "نادي على الجرسون عشان تورّيه طلبك من تليفونك.",
     orderHeading: "ماما ميا · طلب",
-    table: (v) => `ترابيزة ${v}`,
     customerOrder: "طلب زبون",
     items: arabicItems,
     editOrder: "عدّل الطلب",
