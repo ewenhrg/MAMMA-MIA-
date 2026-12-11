@@ -62,6 +62,8 @@ export function categoryLabels(lang: MenuLang, id: string, title: string) {
 export type MenuUi = {
   tagline: string;
   tax: string;
+  /** Menu prices are the daytime prices; evening prices differ. */
+  dayPrices: string;
   drinks: string;
   food: string;
   viewOrder: string;
@@ -109,6 +111,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   en: {
     tagline: "Restaurant & Lounge · Hurghada",
     tax: "Tax +14%",
+    dayPrices: "Prices shown are daytime prices, not evening prices.",
     drinks: "Drinks",
     food: "Food",
     viewOrder: "View my order",
@@ -139,6 +142,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   fr: {
     tagline: "Restaurant & Lounge · Hurghada",
     tax: "Taxe +14 %",
+    dayPrices: "Les prix affichés sont les prix de jour, pas ceux du soir.",
     drinks: "Boissons",
     food: "Cuisine",
     viewOrder: "Voir ma commande",
@@ -169,6 +173,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   es: {
     tagline: "Restaurante & Lounge · Hurghada",
     tax: "Impuesto +14 %",
+    dayPrices: "Los precios indicados son de día, no de noche.",
     drinks: "Bebidas",
     food: "Comida",
     viewOrder: "Ver mi pedido",
@@ -199,6 +204,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   de: {
     tagline: "Restaurant & Lounge · Hurghada",
     tax: "Steuer +14 %",
+    dayPrices: "Die angezeigten Preise sind Tagespreise, nicht die Abendpreise.",
     drinks: "Getränke",
     food: "Speisen",
     viewOrder: "Meine Bestellung",
@@ -229,6 +235,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   ru: {
     tagline: "Ресторан & Лаунж · Хургада",
     tax: "Налог +14%",
+    dayPrices: "Указаны дневные цены, вечером цены другие.",
     drinks: "Напитки",
     food: "Еда",
     viewOrder: "Мой заказ",
@@ -259,6 +266,7 @@ export const MENU_UI: Record<MenuLang, MenuUi> = {
   ar: {
     tagline: "مطعم ولاونج · الغردقة",
     tax: "ضريبة ‎+14%",
+    dayPrices: "الأسعار دي أسعار النهار، مش أسعار بالليل.",
     drinks: "مشروبات",
     food: "أكل",
     viewOrder: "شوف طلبي",

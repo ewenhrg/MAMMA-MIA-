@@ -296,6 +296,9 @@ export function OrderMenu() {
       </header>
 
       <main className="mx-auto max-w-2xl px-4 pb-36 pt-4">
+        <p className="mb-4 rounded-2xl bg-[#d6a84e]/15 px-4 py-3 text-center text-sm font-medium text-[#0b2530]">
+          {ui.dayPrices}
+        </p>
         {section.categories.map((category) => (
           <section key={category.id} id={category.id} className="scroll-mt-44 pb-6">
             <div className="mb-2 flex items-baseline justify-between gap-3 pt-2">
