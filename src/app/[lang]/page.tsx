@@ -48,8 +48,8 @@ function StructuredData({ lang }: { lang: Locale }) {
           "Saturday",
           "Sunday",
         ],
-        opens: "08:00",
-        closes: "03:00",
+        opens: "09:00",
+        closes: "02:00",
       },
     ],
     amenityFeature: [

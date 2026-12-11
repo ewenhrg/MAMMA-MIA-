@@ -158,6 +158,7 @@ export function MenuSection({ t }: { t: Copy }) {
           <Link className="btn btn--night" href="/menu">
             {t.menu.cta}
           </Link>
+          <p className="menu__note">{t.menu.priceNote}</p>
         </div>
       </div>
     </section>

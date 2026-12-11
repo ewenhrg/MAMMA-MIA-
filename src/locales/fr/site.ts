@@ -11,7 +11,7 @@ export const site: Translated<Site> = {
 
   status: {
     open: "Nous sommes ouverts actuellement",
-    closed: "Fermé actuellement, ouverture à 8 h",
+    closed: "Fermé actuellement, ouverture à 9 h",
   },
 
   hero: {
@@ -32,12 +32,12 @@ export const site: Translated<Site> = {
       },
       {
         title: "Le lounge",
-        text: "Chicha jusqu'à 3 h du matin",
+        text: "Chicha jusqu'à 2 h du matin",
         alt: "Une cliente avec une chicha dans le lounge, le soir",
       },
     ],
     info: [
-      { strong: "8 h – 3 h", text: "ouvert tous les jours" },
+      { strong: "9 h – 2 h", text: "ouvert tous les jours" },
       { strong: "Sans réservation", text: "on vous installe" },
       { strong: "Salle ou terrasse", text: "vue sur la mer" },
     ],
@@ -79,6 +79,7 @@ export const site: Translated<Site> = {
       },
     ],
     cta: "Voir toute la carte",
+    priceNote: "Les prix de la carte sont les prix de jour, pas ceux du soir.",
   },
 
   lounge: {
@@ -86,7 +87,7 @@ export const site: Translated<Site> = {
     lead: "Des fauteuils profonds, des chichas préparées avec soin, et le temps de les apprécier. On s'y installe après le dîner, ou juste pour la soirée. En fond, de la musique française et de l'afro house.",
     photoAlt: "Une cliente avec une chicha sur la terrasse, le soir",
     facts: [
-      { term: "Jusqu'à 3 h", text: "La chicha est servie toute la nuit" },
+      { term: "Jusqu'à 2 h", text: "La chicha est servie toute la nuit" },
       { term: "Dedans ou dehors", text: "Lounge intérieur ou terrasse" },
       { term: "Avec un verre", text: "Jus frais, thé, café" },
       { term: "Le football", text: "Les grands matchs sur deux écrans" },
@@ -109,7 +110,7 @@ export const site: Translated<Site> = {
 
   places: {
     title: "Dedans ou dehors, c'est vous qui choisissez.",
-    lead: "Les deux espaces servent toute la carte, de 8 h à 3 h du matin.",
+    lead: "Les deux espaces servent toute la carte, de 9 h à 2 h du matin.",
     items: [
       {
         title: "La salle",
@@ -130,7 +131,7 @@ export const site: Translated<Site> = {
     addressLabel: "Adresse",
     address: "Centre-ville de Hurghada, près de la marina",
     hoursLabel: "Horaires",
-    hours: "De 8 h du matin à 3 h du matin, tous les jours",
+    hours: "De 9 h du matin à 2 h du matin, tous les jours",
     questionLabel: "Une question",
     whatsapp: "WhatsApp",
     followLabel: "Suivre",
@@ -142,7 +143,7 @@ export const site: Translated<Site> = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Horaires",
-    hoursLines: ["8 h – 3 h, tous les jours", "Sans réservation"],
+    hoursLines: ["9 h – 2 h, tous les jours", "Sans réservation"],
     addressTitle: "Adresse",
     addressLines: ["Centre-ville de Hurghada,", "près de la marina"],
     directions: "Itinéraire",

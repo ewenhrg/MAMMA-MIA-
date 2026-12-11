@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-/** Opening hours in Hurghada time: 8:00 until 3:00 the next morning. */
-const OPENS_AT = 8;
-const CLOSES_AT = 3;
+/** Opening hours in Hurghada time: 9:00 until 2:00 the next morning. */
+const OPENS_AT = 9;
+const CLOSES_AT = 2;
 const TIME_ZONE = "Africa/Cairo";
 
 const hurghadaHour = () =>

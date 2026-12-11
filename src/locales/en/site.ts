@@ -1,6 +1,6 @@
 /**
  * Copy for the public home page. No prices here: the full menu with prices
- * lives on /menu. Opening hours: 8 am to 3 am, every day, no booking.
+ * lives on /menu. Opening hours: 9 am to 2 am, every day, no booking.
  */
 export const site = {
   a11y: {
@@ -12,7 +12,7 @@ export const site = {
 
   status: {
     open: "We're open now",
-    closed: "Closed now, opens at 8 am",
+    closed: "Closed now, opens at 9 am",
   },
 
   hero: {
@@ -33,12 +33,12 @@ export const site = {
       },
       {
         title: "The lounge",
-        text: "Shisha until 3 am",
+        text: "Shisha until 2 am",
         alt: "A guest with a shisha in the lounge, in the evening",
       },
     ],
     info: [
-      { strong: "8 am – 3 am", text: "open every day" },
+      { strong: "9 am – 2 am", text: "open every day" },
       { strong: "No booking", text: "we'll seat you" },
       { strong: "Inside or out", text: "with a sea view" },
     ],
@@ -80,6 +80,7 @@ export const site = {
       },
     ],
     cta: "See the full menu",
+    priceNote: "Menu prices are daytime prices, not evening prices.",
   },
 
   lounge: {
@@ -87,7 +88,7 @@ export const site = {
     lead: "Deep armchairs, carefully prepared shisha and time to enjoy it. Settle in after dinner, or just for the evening. In the background, French music and afro house.",
     photoAlt: "A guest with a shisha on the terrace, in the evening",
     facts: [
-      { term: "Until 3 am", text: "Shisha is served all night" },
+      { term: "Until 2 am", text: "Shisha is served all night" },
       { term: "Inside or out", text: "Indoor lounge or terrace" },
       { term: "With a drink", text: "Fresh juice, tea, coffee" },
       { term: "Football", text: "The big matches on two screens" },
@@ -110,7 +111,7 @@ export const site = {
 
   places: {
     title: "Inside or outside, it's your choice.",
-    lead: "Both serve the full menu, from 8 am to 3 am.",
+    lead: "Both serve the full menu, from 9 am to 2 am.",
     items: [
       {
         title: "The room",
@@ -131,7 +132,7 @@ export const site = {
     addressLabel: "Address",
     address: "Hurghada city centre, near the marina",
     hoursLabel: "Opening hours",
-    hours: "From 8 am to 3 am, every day",
+    hours: "From 9 am to 2 am, every day",
     questionLabel: "A question",
     whatsapp: "WhatsApp",
     followLabel: "Follow us",
@@ -143,7 +144,7 @@ export const site = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Opening hours",
-    hoursLines: ["8 am – 3 am, every day", "No booking"],
+    hoursLines: ["9 am – 2 am, every day", "No booking"],
     addressTitle: "Address",
     addressLines: ["Hurghada city centre,", "near the marina"],
     directions: "Directions",

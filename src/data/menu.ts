@@ -238,7 +238,7 @@ export const menuSections: MenuSection[] = [
       {
         id: "breakfast",
         title: "Breakfast",
-        subtitle: "8h – 12h",
+        subtitle: "9h – 12h",
         items: [
           {
             name: "Oriental Breakfast",

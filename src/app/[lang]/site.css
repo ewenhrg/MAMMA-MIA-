@@ -181,7 +181,8 @@ section.block { padding: clamp(4.5rem, 10vw, 8rem) 0; scroll-margin-top: 1rem; }
 .dish { padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .dish b { font-weight: 600; }
 .dish p { font-size: 0.94rem; color: var(--ink-soft); line-height: 1.5; margin-top: 0.15rem; }
-.menu__foot { margin-top: 2.75rem; }
+.menu__foot { margin-top: 2.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; }
+.menu__note { color: var(--ink-soft); font-size: 0.95rem; }
 @media (max-width: 960px) { .menu { grid-template-columns: 1fr 1fr; } .menu > div:last-child { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .menu { grid-template-columns: 1fr; gap: 2.5rem; } }
 

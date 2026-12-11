@@ -11,7 +11,7 @@ export const site: Translated<Site> = {
 
   status: {
     open: "Jetzt geöffnet",
-    closed: "Jetzt geschlossen, öffnet um 8 Uhr",
+    closed: "Jetzt geschlossen, öffnet um 9 Uhr",
   },
 
   hero: {
@@ -32,12 +32,12 @@ export const site: Translated<Site> = {
       },
       {
         title: "Die Lounge",
-        text: "Shisha bis 3 Uhr morgens",
+        text: "Shisha bis 2 Uhr morgens",
         alt: "Ein Gast mit Shisha in der Lounge am Abend",
       },
     ],
     info: [
-      { strong: "8 – 3 Uhr", text: "täglich geöffnet" },
+      { strong: "9 – 2 Uhr", text: "täglich geöffnet" },
       { strong: "Ohne Reservierung", text: "wir finden Ihren Platz" },
       { strong: "Drinnen oder draußen", text: "mit Meerblick" },
     ],
@@ -79,6 +79,7 @@ export const site: Translated<Site> = {
       },
     ],
     cta: "Ganze Speisekarte",
+    priceNote: "Die Preise auf der Karte sind Tagespreise, nicht die Abendpreise.",
   },
 
   lounge: {
@@ -86,7 +87,7 @@ export const site: Translated<Site> = {
     lead: "Tiefe Sessel, sorgfältig zubereitete Shishas und Zeit, sie zu genießen. Nach dem Abendessen oder einfach für den Abend. Im Hintergrund läuft französische Musik und Afro House.",
     photoAlt: "Ein Gast mit Shisha auf der Terrasse am Abend",
     facts: [
-      { term: "Bis 3 Uhr", text: "Shisha gibt es die ganze Nacht" },
+      { term: "Bis 2 Uhr", text: "Shisha gibt es die ganze Nacht" },
       { term: "Drinnen oder draußen", text: "Lounge innen oder Terrasse" },
       { term: "Mit einem Drink", text: "Frische Säfte, Tee, Kaffee" },
       { term: "Fußball", text: "Die großen Spiele auf zwei Bildschirmen" },
@@ -109,7 +110,7 @@ export const site: Translated<Site> = {
 
   places: {
     title: "Drinnen oder draußen, Sie haben die Wahl.",
-    lead: "Beide servieren die ganze Karte, von 8 bis 3 Uhr.",
+    lead: "Beide servieren die ganze Karte, von 9 bis 2 Uhr.",
     items: [
       {
         title: "Der Innenraum",
@@ -130,7 +131,7 @@ export const site: Translated<Site> = {
     addressLabel: "Adresse",
     address: "Zentrum von Hurghada, nahe der Marina",
     hoursLabel: "Öffnungszeiten",
-    hours: "Von 8 bis 3 Uhr morgens, täglich",
+    hours: "Von 9 bis 2 Uhr morgens, täglich",
     questionLabel: "Eine Frage",
     whatsapp: "WhatsApp",
     followLabel: "Folgen",
@@ -142,7 +143,7 @@ export const site: Translated<Site> = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Öffnungszeiten",
-    hoursLines: ["8 – 3 Uhr, täglich", "Ohne Reservierung"],
+    hoursLines: ["9 – 2 Uhr, täglich", "Ohne Reservierung"],
     addressTitle: "Adresse",
     addressLines: ["Zentrum von Hurghada,", "nahe der Marina"],
     directions: "Route",

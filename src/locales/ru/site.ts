@@ -11,7 +11,7 @@ export const site: Translated<Site> = {
 
   status: {
     open: "Сейчас открыто",
-    closed: "Сейчас закрыто, откроемся в 8:00",
+    closed: "Сейчас закрыто, откроемся в 9:00",
   },
 
   hero: {
@@ -32,12 +32,12 @@ export const site: Translated<Site> = {
       },
       {
         title: "Лаунж",
-        text: "Кальян до 3 часов ночи",
+        text: "Кальян до 2 часов ночи",
         alt: "Гостья с кальяном в лаунже вечером",
       },
     ],
     info: [
-      { strong: "8:00 – 3:00", text: "ежедневно" },
+      { strong: "9:00 – 2:00", text: "ежедневно" },
       { strong: "Без брони", text: "мы вас посадим" },
       { strong: "Зал или терраса", text: "с видом на море" },
     ],
@@ -79,6 +79,7 @@ export const site: Translated<Site> = {
       },
     ],
     cta: "Всё меню",
+    priceNote: "Цены в меню дневные, вечером цены другие.",
   },
 
   lounge: {
@@ -86,7 +87,7 @@ export const site: Translated<Site> = {
     lead: "Глубокие кресла, кальяны, приготовленные с заботой, и время, чтобы ими насладиться. Заходите после ужина или просто на вечер. Фоном звучит французская музыка и афро-хаус.",
     photoAlt: "Гостья с кальяном на террасе вечером",
     facts: [
-      { term: "До 3:00", text: "Кальян подаём всю ночь" },
+      { term: "До 2:00", text: "Кальян подаём всю ночь" },
       { term: "Внутри или снаружи", text: "Лаунж в зале или на террасе" },
       { term: "С напитком", text: "Свежие соки, чай, кофе" },
       { term: "Футбол", text: "Главные матчи на двух экранах" },
@@ -109,7 +110,7 @@ export const site: Translated<Site> = {
 
   places: {
     title: "Внутри или снаружи, выбирайте сами.",
-    lead: "В обоих местах подают всё меню, с 8:00 до 3:00.",
+    lead: "В обоих местах подают всё меню, с 9:00 до 2:00.",
     items: [
       {
         title: "Зал",
@@ -130,7 +131,7 @@ export const site: Translated<Site> = {
     addressLabel: "Адрес",
     address: "Центр Хургады, рядом с мариной",
     hoursLabel: "Часы работы",
-    hours: "С 8:00 до 3:00, ежедневно",
+    hours: "С 9:00 до 2:00, ежедневно",
     questionLabel: "Вопрос",
     whatsapp: "WhatsApp",
     followLabel: "Мы в соцсетях",
@@ -142,7 +143,7 @@ export const site: Translated<Site> = {
   footer: {
     logoAlt: "Mamma Mia Beach Club",
     hoursTitle: "Часы работы",
-    hoursLines: ["8:00 – 3:00, ежедневно", "Без брони"],
+    hoursLines: ["9:00 – 2:00, ежедневно", "Без брони"],
     addressTitle: "Адрес",
     addressLines: ["Центр Хургады,", "рядом с мариной"],
     directions: "Маршрут",
