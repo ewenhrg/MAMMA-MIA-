@@ -44,6 +44,16 @@ export const site = {
     ],
   },
 
+  newYear: {
+    title: "New Year’s Eve",
+    date: "Thursday 31 December 2026, from 9 pm",
+    lead: "All-you-can-eat buffet, fire show, Russian show, Tanoura show and belly dance, then a DJ, the countdown and fireworks. The party goes on all night.",
+    booking: "Reservation only. Book your table on WhatsApp.",
+    cta: "Book on WhatsApp",
+    posterAlt: "Mamma Mia Beach Club New Year’s Eve 2027 poster",
+    message: "Hello, I would like to book a table for New Year’s Eve (31 December). Number of guests: ",
+  },
+
   menu: {
     title: "Real cooking, served all day.",
     lead: "Charcoal grills, fish, pasta and pizza. A few dishes from the menu:",

@@ -4,8 +4,10 @@ import { QuickBar } from "@/components/site/QuickBar";
 import {
   Drinks,
   Hero,
+  isNewYearOn,
   Lounge,
   MenuSection,
+  NewYear,
   Places,
   SiteFooter,
   SiteHeader,
@@ -13,6 +15,9 @@ import {
 } from "@/components/site/Sections";
 import { siteConfig } from "@/config/site";
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n";
+
+/** Re-render hourly so the New Year's Eve block comes down on its own. */
+export const revalidate = 3600;
 
 /** Structured data. Only facts confirmed by the venue are emitted. */
 function StructuredData({ lang }: { lang: Locale }) {
@@ -88,6 +93,7 @@ export default async function HomePage({
 
       <main id="main">
         <Hero t={t} />
+        {isNewYearOn() ? <NewYear t={t} lang={locale} /> : null}
         <MenuSection t={t} />
         <Lounge t={t} />
         <Drinks t={t} />

@@ -187,6 +187,19 @@ section.block { padding: clamp(4.5rem, 10vw, 8rem) 0; scroll-margin-top: 1rem; }
 @media (max-width: 640px) { .menu { grid-template-columns: 1fr; gap: 2.5rem; } }
 
 /* Lounge (dark) */
+/* New Year's Eve */
+.nye { background: var(--sand); }
+.nye__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.nye__poster { border-radius: 4px; overflow: hidden; box-shadow: 0 34px 70px -28px rgba(11, 37, 48, 0.7), 0 0 0 1px rgba(138, 100, 32, 0.25); }
+.nye__poster img { display: block; width: 100%; height: auto; }
+.nye__date { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; color: var(--gold-text); }
+.nye .lead { margin-top: 1.25rem; color: var(--ink-soft); }
+.nye__booking { margin-top: 1.25rem; font-weight: 500; }
+.nye__cta { margin-top: 1.75rem; }
+.btn--whatsapp { background: #0f7f43; color: #fff; }
+.btn--whatsapp:hover { background: #0c6b38; }
+@media (max-width: 860px) { .nye__grid { grid-template-columns: 1fr; } .nye__poster { max-width: 30rem; } }
+
 .lounge { background: var(--night); color: var(--salt); }
 .lounge__grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .lounge__photo { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 999px 999px 3px 3px / 260px 260px 3px 3px; }
