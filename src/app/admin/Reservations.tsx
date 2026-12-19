@@ -48,7 +48,7 @@ const loadImage = (src: string) =>
     img.src = src;
   });
 
-/** Draws the ticket as a 1080 × 1500 PNG, in the poster's night-and-gold style. */
+/** Draws the ticket at 1080 × 1500 and returns it as a one-page PDF, in the poster's night-and-gold style. */
 async function drawTicket(r: Reservation): Promise<Blob> {
   const t = TICKET;
   const W = 1080;
@@ -181,9 +181,56 @@ async function drawTicket(r: Reservation): Promise<Blob> {
   ctx.font = `400 24px ${text}`;
   ctx.fillText("Mamma Mia Beach Club, Hurghada  |  +20 120 818 5554", W / 2, 1408);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/png"),
+  const jpeg = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/jpeg", 0.93),
   );
+  return jpegToPdf(new Uint8Array(await jpeg.arrayBuffer()), W, H);
+}
+
+/**
+ * Wraps one JPEG in a single-page PDF (page = 540 × 750 pt for the
+ * 1080 × 1500 ticket). Hand-built so no PDF library is needed.
+ */
+function jpegToPdf(jpeg: Uint8Array, width: number, height: number): Blob {
+  const pageW = width / 2;
+  const pageH = height / 2;
+  const encoder = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let length = 0;
+  const push = (chunk: Uint8Array | string) => {
+    const bytes = typeof chunk === "string" ? encoder.encode(chunk) : chunk;
+    parts.push(bytes);
+    length += bytes.length;
+  };
+  const object = (body: string) => {
+    offsets.push(length);
+    push(`${offsets.length} 0 obj\n${body}\nendobj\n`);
+  };
+
+  const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  object("<< /Type /Catalog /Pages 2 0 R >>");
+  object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  object(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+      "/Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+  );
+  offsets.push(length);
+  push(
+    `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+  );
+  push(jpeg);
+  push("\nendstream\nendobj\n");
+  object(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+
+  const xref = length;
+  push(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`);
+  offsets.forEach((offset) => push(`${String(offset).padStart(10, "0")} 00000 n \n`));
+  push(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+
+  return new Blob(parts as BlobPart[], { type: "application/pdf" });
 }
 
 const waNumber = (phone: string) => phone.replace(/\D/g, "").replace(/^00/, "");
@@ -332,8 +379,8 @@ export function Reservations() {
     setMessage("");
     try {
       const blob = await drawTicket(r);
-      const filename = `ticket-${ticketCode(r.number)}-${r.lastName}.png`.replace(/\s+/g, "-");
-      const file = new File([blob], filename, { type: "image/png" });
+      const filename = `ticket-${ticketCode(r.number)}-${r.lastName}.pdf`.replace(/\s+/g, "-");
+      const file = new File([blob], filename, { type: "application/pdf" });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: TICKET.message(r) }).catch(() => undefined);
         return;
@@ -448,7 +495,7 @@ export function Reservations() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => onTicket(r)} className="btn btn--primary">
-                  Générer le ticket
+                  Générer le ticket PDF
                 </button>
                 <a
                   href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(TICKET.message(r))}`}
