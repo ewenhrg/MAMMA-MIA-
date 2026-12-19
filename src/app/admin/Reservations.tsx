@@ -184,14 +184,19 @@ async function drawTicket(r: Reservation): Promise<Blob> {
   const jpeg = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/jpeg", 0.93),
   );
-  return jpegToPdf(new Uint8Array(await jpeg.arrayBuffer()), W, H);
+  return jpegToPdf(
+    new Uint8Array(await jpeg.arrayBuffer()),
+    W,
+    H,
+    `Ticket ${ticketCode(r.number)} - ${r.firstName} ${r.lastName}`,
+  );
 }
 
 /**
  * Wraps one JPEG in a single-page PDF (page = 540 × 750 pt for the
  * 1080 × 1500 ticket). Hand-built so no PDF library is needed.
  */
-function jpegToPdf(jpeg: Uint8Array, width: number, height: number): Blob {
+function jpegToPdf(jpeg: Uint8Array, width: number, height: number, title: string): Blob {
   const pageW = width / 2;
   const pageH = height / 2;
   const encoder = new TextEncoder();
@@ -210,7 +215,7 @@ function jpegToPdf(jpeg: Uint8Array, width: number, height: number): Blob {
 
   const content = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
   push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
-  object("<< /Type /Catalog /Pages 2 0 R >>");
+  object("<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>");
   object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   object(
     `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
@@ -225,10 +230,20 @@ function jpegToPdf(jpeg: Uint8Array, width: number, height: number): Blob {
   push("\nendstream\nendobj\n");
   object(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
 
+  // Title as UTF-16BE hex, so accents and Cyrillic names display correctly.
+  const utf16 = Array.from(title)
+    .flatMap((ch) => {
+      const code = ch.codePointAt(0) ?? 63;
+      return code > 0xffff ? [0x3f] : [code];
+    })
+    .map((code) => code.toString(16).padStart(4, "0"))
+    .join("");
+  object(`<< /Title <FEFF${utf16}> >>`);
+
   const xref = length;
   push(`xref\n0 ${offsets.length + 1}\n0000000000 65535 f \n`);
   offsets.forEach((offset) => push(`${String(offset).padStart(10, "0")} 00000 n \n`));
-  push(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  push(`trailer\n<< /Size ${offsets.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF`);
 
   return new Blob(parts as BlobPart[], { type: "application/pdf" });
 }
@@ -373,26 +388,31 @@ export function Reservations() {
     }
   };
 
-  /** On a phone, shares the ticket image straight to WhatsApp; on a computer, downloads it. */
+  /**
+   * Opens the PDF ticket in a new browser tab, where it can be downloaded.
+   * The tab is opened before drawing, while the click still counts, so pop-up
+   * blockers let it through; if it is blocked anyway, the file downloads.
+   */
   const onTicket = async (r: Reservation) => {
     setError("");
     setMessage("");
+    const tab = window.open("", "_blank");
     try {
       const blob = await drawTicket(r);
-      const filename = `ticket-${ticketCode(r.number)}-${r.lastName}.pdf`.replace(/\s+/g, "-");
-      const file = new File([blob], filename, { type: "application/pdf" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], text: TICKET.message(r) }).catch(() => undefined);
+      const url = URL.createObjectURL(blob);
+      setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+      if (tab) {
+        tab.location.href = url;
+        setMessage(`Ticket ${ticketCode(r.number)} ouvert dans un nouvel onglet.`);
         return;
       }
-      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = filename;
+      link.download = `ticket-${ticketCode(r.number)}-${r.lastName}.pdf`.replace(/\s+/g, "-");
       link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setMessage(`Ticket ${ticketCode(r.number)} téléchargé. Envoyez-le au client sur WhatsApp.`);
+      setMessage(`Ticket ${ticketCode(r.number)} téléchargé.`);
     } catch {
+      tab?.close();
       setError("Le ticket n'a pas pu être créé.");
     }
   };
@@ -495,7 +515,7 @@ export function Reservations() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={() => onTicket(r)} className="btn btn--primary">
-                  Générer le ticket PDF
+                  Ouvrir le ticket PDF
                 </button>
                 <a
                   href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(TICKET.message(r))}`}
