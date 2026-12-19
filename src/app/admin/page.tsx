@@ -4,6 +4,7 @@ import Image from "next/image";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import type { EventCategory, VenueEvent } from "@/lib/events/types";
 import { EVENT_CATEGORIES } from "@/lib/events/types";
+import { Reservations } from "./Reservations";
 
 const categoryLabel: Record<EventCategory, string> = {
   football: "Football",
@@ -392,6 +393,8 @@ export default function AdminPage() {
           </ul>
         )}
       </section>
+
+      <Reservations />
     </main>
   );
 }

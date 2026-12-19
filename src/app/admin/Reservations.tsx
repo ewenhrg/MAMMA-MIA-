@@ -1,0 +1,476 @@
+"use client";
+
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { ticketCode, type Reservation } from "@/lib/reservations/types";
+
+const euro = (value: number) =>
+  `${value.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+
+/** Customer-facing copy (ticket and WhatsApp message) is English only. */
+const TICKET = {
+  title: "New Year’s Eve",
+  date: "Thursday 31 December 2026, from 9 pm",
+  guest: "Booked in the name of",
+  guests: (n: number) => `${n} ${n > 1 ? "guests" : "guest"}`,
+  paid: "Already paid",
+  due: "Left to pay at the door",
+  door: "Please show this ticket at the entrance.",
+  message: (r: Reservation) =>
+    `Hello ${r.firstName}, here is your ticket for New Year’s Eve at Mamma Mia Beach Club, Thursday 31 December from 9 pm.\n` +
+    `Ticket ${ticketCode(r.number)}: ${r.guests} guest(s), paid ${euro(r.paid)}, left to pay at the door ${euro(r.due)}.\n` +
+    `See you soon!`,
+};
+
+const escapeHtml = (value: string) =>
+  value.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c,
+  );
+
+async function readJson<T>(response: Response): Promise<T | null> {
+  try {
+    return (await response.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+/* --------------------------------------------------------------- ticket */
+
+const cssFont = (variable: string, fallback: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(variable).trim() || fallback;
+
+const loadImage = (src: string) =>
+  new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new window.Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+
+/** Draws the ticket as a 1080 × 1500 PNG, in the poster's night-and-gold style. */
+async function drawTicket(r: Reservation): Promise<Blob> {
+  const t = TICKET;
+  const W = 1080;
+  const H = 1500;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  const display = cssFont("--font-forum", "Georgia, serif");
+  const text = cssFont("--font-inter", "Arial, sans-serif");
+  await Promise.all([
+    document.fonts.load(`80px ${display}`),
+    document.fonts.load(`600 40px ${text}`),
+    document.fonts.load(`400 40px ${text}`),
+  ]).catch(() => undefined);
+
+  const bg = ctx.createRadialGradient(W / 2, 380, 80, W / 2, 700, 1100);
+  bg.addColorStop(0, "#15394a");
+  bg.addColorStop(1, "#061820");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const gold = ctx.createLinearGradient(0, 0, W, H);
+  gold.addColorStop(0, "#f3d48a");
+  gold.addColorStop(0.5, "#d6a84e");
+  gold.addColorStop(1, "#a97a2c");
+
+  // Double frame.
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40, 40, W - 80, H - 80);
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(58, 58, W - 116, H - 116);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+
+  try {
+    const logo = await loadImage("/brand/logo-beach-club.png");
+    const lw = 360;
+    ctx.drawImage(logo, (W - lw) / 2, 110, lw, (lw * logo.height) / logo.width);
+  } catch {
+    ctx.fillStyle = gold;
+    ctx.font = `64px ${display}`;
+    ctx.fillText("MAMMA MIA", W / 2, 200);
+  }
+
+  ctx.fillStyle = "#f6f1e4";
+  ctx.font = `58px ${display}`;
+  ctx.fillText(t.title, W / 2, 400);
+
+  ctx.fillStyle = gold;
+  ctx.font = `200px ${display}`;
+  ctx.fillText("2027", W / 2, 590);
+
+  ctx.fillStyle = "#e8c77e";
+  ctx.font = `500 34px ${text}`;
+  ctx.fillText(t.date, W / 2, 660);
+
+  // Perforation line between the event and the guest stub.
+  ctx.setLineDash([10, 12]);
+  ctx.strokeStyle = "rgba(214,168,78,0.55)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(100, 730);
+  ctx.lineTo(W - 100, 730);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#061820";
+  for (const x of [40, W - 40]) {
+    ctx.beginPath();
+    ctx.arc(x, 730, 26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "rgba(246,241,228,0.6)";
+  ctx.font = `400 30px ${text}`;
+  ctx.fillText(t.guest, W / 2, 810);
+
+  ctx.fillStyle = "#f6f1e4";
+  const name = `${r.firstName} ${r.lastName}`;
+  let size = 76;
+  ctx.font = `${size}px ${display}`;
+  while (ctx.measureText(name).width > W - 220 && size > 36) {
+    size -= 4;
+    ctx.font = `${size}px ${display}`;
+  }
+  ctx.fillText(name, W / 2, 900);
+
+  ctx.fillStyle = "rgba(246,241,228,0.75)";
+  ctx.font = `400 32px ${text}`;
+  ctx.fillText(`${t.guests(r.guests)}   |   ${r.phone}`, W / 2, 960);
+
+  // Two amount boxes.
+  const boxes: [string, string, boolean][] = [
+    [t.paid, euro(r.paid), false],
+    [t.due, euro(r.due), true],
+  ];
+  const bw = 400;
+  const bh = 190;
+  const gap = 40;
+  const bx = (W - (bw * 2 + gap)) / 2;
+  boxes.forEach(([label, value, strong], i) => {
+    const x = bx + i * (bw + gap);
+    const y = 1030;
+    ctx.fillStyle = strong ? "rgba(214,168,78,0.16)" : "rgba(255,255,255,0.05)";
+    ctx.strokeStyle = strong ? gold : "rgba(214,168,78,0.4)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, bw, bh, 18);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(246,241,228,0.7)";
+    ctx.font = `400 26px ${text}`;
+    ctx.fillText(label, x + bw / 2, y + 62);
+    ctx.fillStyle = strong ? "#f3d48a" : "#f6f1e4";
+    ctx.font = `600 58px ${text}`;
+    ctx.fillText(value, x + bw / 2, y + 145);
+  });
+
+  ctx.fillStyle = gold;
+  ctx.font = `600 40px ${text}`;
+  ctx.fillText(`N° ${ticketCode(r.number)}`, W / 2, 1310);
+
+  ctx.fillStyle = "rgba(246,241,228,0.7)";
+  ctx.font = `400 28px ${text}`;
+  ctx.fillText(t.door, W / 2, 1362);
+  ctx.fillStyle = "rgba(246,241,228,0.45)";
+  ctx.font = `400 24px ${text}`;
+  ctx.fillText("Mamma Mia Beach Club, Hurghada  |  +20 120 818 5554", W / 2, 1408);
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("toBlob"))), "image/png"),
+  );
+}
+
+const waNumber = (phone: string) => phone.replace(/\D/g, "").replace(/^00/, "");
+
+/* ----------------------------------------------------------------- list */
+
+const sumUp = (items: Reservation[]) =>
+  items.reduce(
+    (sum, r) => ({ guests: sum.guests + r.guests, paid: sum.paid + r.paid, due: sum.due + r.due }),
+    { guests: 0, paid: 0, due: 0 },
+  );
+
+/** Opens the client list as a printable A4 page; the print dialog saves it as PDF. */
+function printList(items: Reservation[]) {
+  const totals = sumUp(items);
+  const rows = items
+    .map(
+      (r) => `<tr>
+        <td>${ticketCode(r.number)}</td>
+        <td>${escapeHtml(r.lastName)}</td>
+        <td>${escapeHtml(r.firstName)}</td>
+        <td>${escapeHtml(r.phone)}</td>
+        <td class="n">${r.guests}</td>
+        <td class="n">${euro(r.paid)}</td>
+        <td class="n">${euro(r.due)}</td>
+        <td class="box"></td>
+      </tr>`,
+    )
+    .join("");
+  const printed = new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>New-Year-2027-guest-list</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font: 11pt/1.4 Arial, sans-serif; color: #10232c; }
+  h1 { font-size: 18pt; margin: 0; }
+  p { margin: 4px 0 14px; color: #4a5d65; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid #d5dadc; padding: 7px 6px; text-align: left; }
+  th { background: #0b2530; color: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.box { width: 14mm; }
+  tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
+</style></head><body>
+<h1>New Year’s Eve 2027, Mamma Mia Beach Club</h1>
+<p>Thursday 31 December 2026, from 9 pm. ${items.length} booking(s), ${totals.guests} guest(s). Printed on ${printed}.</p>
+<table>
+  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
+  <tbody>${rows}</tbody>
+  <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
+</table>
+<script>window.onload = function () { window.print(); };</script>
+</body></html>`;
+  const win = window.open("", "_blank");
+  if (!win) return false;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  return true;
+}
+
+/* ------------------------------------------------------------ component */
+
+const field =
+  "min-h-12 rounded-2xl border border-cream/15 bg-white/5 px-4 text-cream outline-none focus:border-gold";
+
+export function Reservations() {
+  const [items, setItems] = useState<Reservation[]>([]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [guests, setGuests] = useState("1");
+  const [paid, setPaid] = useState("");
+  const [due, setDue] = useState("");
+
+  const load = useCallback(async () => {
+    const response = await fetch("/api/admin/reservations", { cache: "no-store" });
+    const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
+    if (!response.ok || !data?.reservations) {
+      setError(data?.error || "Impossible de charger les réservations.");
+      return;
+    }
+    setItems(data.reservations);
+  }, []);
+
+  useEffect(() => {
+    load().catch(() => setError("Impossible de charger les réservations."));
+  }, [load]);
+
+  const onCreate = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, phone, guests, paid: paid || 0, due: due || 0 }),
+      });
+      const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
+      if (!response.ok || !data?.reservations) {
+        setError(data?.error || "Enregistrement impossible.");
+        return;
+      }
+      setItems(data.reservations);
+      setFirstName("");
+      setLastName("");
+      setPhone("");
+      setGuests("1");
+      setPaid("");
+      setDue("");
+      setMessage(`Réservation de ${firstName} ${lastName} enregistrée.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onDelete = async (r: Reservation) => {
+    if (!confirm(`Supprimer la réservation ${ticketCode(r.number)} de ${r.firstName} ${r.lastName} ?`)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/reservations?id=${encodeURIComponent(r.id)}`, {
+        method: "DELETE",
+      });
+      const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
+      if (!response.ok || !data?.reservations) {
+        setError(data?.error || "Suppression impossible.");
+        return;
+      }
+      setItems(data.reservations);
+      setMessage("Réservation supprimée.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** On a phone, shares the ticket image straight to WhatsApp; on a computer, downloads it. */
+  const onTicket = async (r: Reservation) => {
+    setError("");
+    setMessage("");
+    try {
+      const blob = await drawTicket(r);
+      const filename = `ticket-${ticketCode(r.number)}-${r.lastName}.png`.replace(/\s+/g, "-");
+      const file = new File([blob], filename, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: TICKET.message(r) }).catch(() => undefined);
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setMessage(`Ticket ${ticketCode(r.number)} téléchargé. Envoyez-le au client sur WhatsApp.`);
+    } catch {
+      setError("Le ticket n'a pas pu être créé.");
+    }
+  };
+
+  const totals = sumUp(items);
+
+  return (
+    <section className="mt-16 border-t border-cream/10 pt-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-3xl text-cream">Réservations du Nouvel An</h2>
+          <p className="t-body mt-2 max-w-[56ch] text-cream/55">
+            Enregistrez chaque client, puis créez son ticket à lui envoyer sur WhatsApp.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={items.length === 0}
+          onClick={() => {
+            if (!printList(items)) setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
+          }}
+          className="btn btn--primary disabled:opacity-40"
+        >
+          Exporter la liste en PDF
+        </button>
+      </div>
+
+      <form
+        onSubmit={onCreate}
+        className="mt-8 grid gap-5 rounded-3xl border border-cream/12 bg-white/[0.03] p-6 sm:p-8"
+      >
+        <h3 className="font-display text-2xl text-cream">Nouveau client</h3>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Prénom</span>
+            <input value={firstName} onChange={(e) => setFirstName(e.target.value)} required autoComplete="off" className={field} />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Nom</span>
+            <input value={lastName} onChange={(e) => setLastName(e.target.value)} required autoComplete="off" className={field} />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Téléphone, avec l&apos;indicatif</span>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+              placeholder="+33 6 12 34 56 78"
+              autoComplete="off"
+              className={field}
+            />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Nombre de personnes</span>
+            <input type="number" min={1} max={50} value={guests} onChange={(e) => setGuests(e.target.value)} required className={field} />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Montant payé (€)</span>
+            <input type="number" min={0} step="0.01" inputMode="decimal" value={paid} onChange={(e) => setPaid(e.target.value)} placeholder="0" className={field} />
+          </label>
+          <label className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">Reste à payer sur place (€)</span>
+            <input type="number" min={0} step="0.01" inputMode="decimal" value={due} onChange={(e) => setDue(e.target.value)} placeholder="0" className={field} />
+          </label>
+        </div>
+
+        {error ? <p className="text-sm text-sunset">{error}</p> : null}
+        {message ? <p className="text-sm text-gold">{message}</p> : null}
+
+        <button type="submit" disabled={busy} className="btn btn--primary w-fit">
+          {busy ? "Enregistrement…" : "Enregistrer le client"}
+        </button>
+      </form>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="font-display text-2xl text-cream">
+          Clients ({items.length}) : {totals.guests} pers., payé {euro(totals.paid)}, reste {euro(totals.due)}
+        </h3>
+        <p className="text-sm text-cream/55">Tickets et liste PDF en anglais.</p>
+      </div>
+
+      {items.length === 0 ? (
+        <p className="t-body mt-4 text-cream/50">Aucune réservation pour le moment.</p>
+      ) : (
+        <ul className="mt-6 grid gap-3">
+          {items.map((r) => (
+            <li
+              key={r.id}
+              className="grid gap-3 rounded-3xl border border-cream/12 bg-white/[0.03] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+            >
+              <div>
+                <p className="text-sm font-semibold text-gold">{ticketCode(r.number)}</p>
+                <p className="font-display mt-1 text-xl text-cream">
+                  {r.firstName} {r.lastName}
+                </p>
+                <p className="mt-1 text-sm text-cream/60">
+                  {r.phone}, {r.guests} pers., payé {euro(r.paid)}, reste sur place {euro(r.due)}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => onTicket(r)} className="btn btn--primary">
+                  Générer le ticket
+                </button>
+                <a
+                  href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(TICKET.message(r))}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold"
+                >
+                  Ouvrir WhatsApp
+                </a>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onDelete(r)}
+                  className="rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/70 hover:border-sunset hover:text-sunset"
+                >
+                  Supprimer
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

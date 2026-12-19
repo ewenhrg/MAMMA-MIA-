@@ -155,6 +155,7 @@ export function NewYear({ t, lang }: { t: Copy; lang: Locale }) {
           />
         </div>
         <div>
+          <p className="nye__tagline">{t.newYear.tagline}</p>
           <h2 className="h-section" id="nye-title">
             {t.newYear.title}
           </h2>

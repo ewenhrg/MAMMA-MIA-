@@ -192,6 +192,7 @@ section.block { padding: clamp(4.5rem, 10vw, 8rem) 0; scroll-margin-top: 1rem; }
 .nye__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .nye__poster { border-radius: 4px; overflow: hidden; box-shadow: 0 34px 70px -28px rgba(11, 37, 48, 0.7), 0 0 0 1px rgba(138, 100, 32, 0.25); }
 .nye__poster img { display: block; width: 100%; height: auto; }
+.nye__tagline { margin-bottom: 1rem; font-family: var(--display); font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.2; color: var(--gold-text); text-wrap: balance; }
 .nye__date { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; color: var(--gold-text); }
 .nye .lead { margin-top: 1.25rem; color: var(--ink-soft); }
 .nye__booking { margin-top: 1.25rem; font-weight: 500; }

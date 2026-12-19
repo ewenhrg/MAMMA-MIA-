@@ -45,6 +45,7 @@ export const site = {
   },
 
   newYear: {
+    tagline: "The best New Year’s Eve party in Hurghada is waiting for you.",
     title: "New Year’s Eve",
     date: "Thursday 31 December 2026, from 9 pm",
     lead: "All-you-can-eat buffet, fire show, Russian show, Tanoura show and belly dance, then a DJ, the countdown and fireworks. The party goes on all night.",

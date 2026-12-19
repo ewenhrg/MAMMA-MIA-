@@ -44,6 +44,7 @@ export const site: Translated<Site> = {
   },
 
   newYear: {
+    tagline: "Die schönste Silvesternacht in Hurghada erwartet Sie.",
     title: "Silvester",
     date: "Donnerstag, 31. Dezember 2026, ab 21 Uhr",
     lead: "All-you-can-eat-Buffet, Feuershow, russische Show, Tanoura-Show und Bauchtanz, danach DJ, Countdown und Feuerwerk. Gefeiert wird bis spät in die Nacht.",
