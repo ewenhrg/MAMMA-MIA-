@@ -258,7 +258,38 @@ const sumUp = (items: Reservation[]) =>
     { guests: 0, paid: 0, due: 0 },
   );
 
-/** Opens the client list as a printable A4 page; the print dialog saves it as PDF. */
+/** Opens an A4 page in a new tab; the print dialog saves it as PDF. */
+function openPrintPage(title: string, items: Reservation[], body: string) {
+  const printed = new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>${title}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font: 11pt/1.4 Arial, sans-serif; color: #10232c; }
+  h1 { font-size: 18pt; margin: 0; }
+  p { margin: 4px 0 14px; color: #4a5d65; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid #d5dadc; padding: 7px 6px; text-align: left; }
+  th { background: #0b2530; color: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.box { width: 14mm; }
+  h2 { font-size: 13pt; margin: 22px 0 6px; break-after: avoid; }
+  tr { break-inside: avoid; }
+  tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
+</style></head><body>
+<h1>New Year’s Eve 2027, Mamma Mia Beach Club</h1>
+<p>Thursday 31 December 2026, from 9 pm. ${items.length} booking(s), ${sumUp(items).guests} guest(s). Printed on ${printed}.</p>
+${body}<script>window.onload = function () { window.print(); };</script>
+</body></html>`;
+  const win = window.open("", "_blank");
+  if (!win) return false;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  return true;
+}
+
+/** The full guest list, with amounts. */
 function printList(items: Reservation[]) {
   const totals = sumUp(items);
   const rows = items
@@ -275,36 +306,57 @@ function printList(items: Reservation[]) {
       </tr>`,
     )
     .join("");
-  const printed = new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>New-Year-2027-guest-list</title>
-<style>
-  @page { size: A4; margin: 14mm; }
-  body { font: 11pt/1.4 Arial, sans-serif; color: #10232c; }
-  h1 { font-size: 18pt; margin: 0; }
-  p { margin: 4px 0 14px; color: #4a5d65; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border-bottom: 1px solid #d5dadc; padding: 7px 6px; text-align: left; }
-  th { background: #0b2530; color: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  td.n, th.n { text-align: right; white-space: nowrap; }
-  td.box { width: 14mm; }
-  tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
-</style></head><body>
-<h1>New Year’s Eve 2027, Mamma Mia Beach Club</h1>
-<p>Thursday 31 December 2026, from 9 pm. ${items.length} booking(s), ${totals.guests} guest(s). Printed on ${printed}.</p>
-<table>
+  return openPrintPage(
+    "New-Year-2027-guest-list",
+    items,
+    `<table>
   <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
   <tbody>${rows}</tbody>
   <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
+</table>`,
+  );
+}
+
+/** Bookings grouped by party size, smallest first. */
+const byPartySize = (items: Reservation[]) => {
+  const groups = new Map<number, Reservation[]>();
+  for (const r of items) groups.set(r.guests, [...(groups.get(r.guests) ?? []), r]);
+  return [...groups.entries()].sort(([a], [b]) => a - b);
+};
+
+/** Table plan: how many tables of 2, 3, 4..., then who sits at each. */
+function printTables(items: Reservation[]) {
+  const groups = byPartySize(items);
+  const summary = groups
+    .map(
+      ([size, list]) =>
+        `<tr><td>Table for ${size}</td><td class="n">${list.length}</td><td class="n">${size * list.length}</td></tr>`,
+    )
+    .join("");
+  const details = groups
+    .map(
+      ([size, list]) => `<h2>Tables for ${size} (${list.length})</h2>
+<table>
+  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th>Arrived</th></tr></thead>
+  <tbody>${list
+    .map(
+      (r) =>
+        `<tr><td>${ticketCode(r.number)}</td><td>${escapeHtml(r.lastName)}</td><td>${escapeHtml(r.firstName)}</td><td>${escapeHtml(r.phone)}</td><td class="box"></td></tr>`,
+    )
+    .join("")}</tbody>
+</table>`,
+    )
+    .join("\n");
+  return openPrintPage(
+    "New-Year-2027-table-list",
+    items,
+    `<table>
+  <thead><tr><th>Group size</th><th class="n">Number of tables</th><th class="n">Guests</th></tr></thead>
+  <tbody>${summary}</tbody>
+  <tfoot><tr><td>Total</td><td class="n">${items.length}</td><td class="n">${sumUp(items).guests}</td></tr></tfoot>
 </table>
-<script>window.onload = function () { window.print(); };</script>
-</body></html>`;
-  const win = window.open("", "_blank");
-  if (!win) return false;
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
-  return true;
+${details}`,
+  );
 }
 
 /* ------------------------------------------------------------ component */
@@ -428,16 +480,28 @@ export function Reservations() {
             Enregistrez chaque client, puis créez son ticket à lui envoyer sur WhatsApp.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={items.length === 0}
-          onClick={() => {
-            if (!printList(items)) setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
-          }}
-          className="btn btn--primary disabled:opacity-40"
-        >
-          Exporter la liste en PDF
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={items.length === 0}
+            onClick={() => {
+              if (!printList(items)) setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
+            }}
+            className="btn btn--primary disabled:opacity-40"
+          >
+            Exporter la liste en PDF
+          </button>
+          <button
+            type="button"
+            disabled={items.length === 0}
+            onClick={() => {
+              if (!printTables(items)) setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
+            }}
+            className="btn btn--primary disabled:opacity-40"
+          >
+            Exporter la liste des tables
+          </button>
+        </div>
       </div>
 
       <form
