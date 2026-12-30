@@ -289,8 +289,8 @@ ${body}<script>window.onload = function () { window.print(); };</script>
   return true;
 }
 
-/** The full guest list, with amounts. */
-function printList(items: Reservation[]) {
+/** A guest list with amounts: every booking unless told otherwise. */
+function printList(items: Reservation[], title = "New-Year-2027-guest-list", heading = "") {
   const totals = sumUp(items);
   const rows = items
     .map(
@@ -307,15 +307,18 @@ function printList(items: Reservation[]) {
     )
     .join("");
   return openPrintPage(
-    "New-Year-2027-guest-list",
+    title,
     items,
-    `<table>
+    `${heading ? `<h2>${heading}</h2>` : ""}<table>
   <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
   <tbody>${rows}</tbody>
   <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
 </table>`,
   );
 }
+
+/** Bookings with at least something paid, whether a deposit or the full amount. */
+const withPayment = (items: Reservation[]) => items.filter((r) => r.paid > 0);
 
 /** Bookings grouped by party size, smallest first. */
 const byPartySize = (items: Reservation[]) => {
@@ -470,6 +473,7 @@ export function Reservations() {
   };
 
   const totals = sumUp(items);
+  const paidItems = withPayment(items);
 
   return (
     <section className="mt-16 border-t border-cream/10 pt-12">
@@ -500,6 +504,17 @@ export function Reservations() {
             className="btn btn--primary disabled:opacity-40"
           >
             Exporter la liste des tables
+          </button>
+          <button
+            type="button"
+            disabled={paidItems.length === 0}
+            onClick={() => {
+              if (!printList(paidItems, "New-Year-2027-paid-guests", "Guests who have already paid (deposit or full amount)"))
+                setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
+            }}
+            className="btn btn--primary disabled:opacity-40"
+          >
+            Exporter les clients ayant payé ({paidItems.length})
           </button>
         </div>
       </div>
