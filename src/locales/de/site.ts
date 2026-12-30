@@ -47,7 +47,7 @@ export const site: Translated<Site> = {
     tagline: "Die schönste Silvesternacht in Hurghada erwartet Sie.",
     title: "Silvester",
     date: "Donnerstag, 31. Dezember 2026, ab 21 Uhr",
-    lead: "All-you-can-eat-Buffet, Feuershow, russische Show, Tanoura-Show und Bauchtanz, danach DJ, Countdown und Feuerwerk. Gefeiert wird bis spät in die Nacht.",
+    lead: "All-you-can-eat-Buffet von 21 bis 22:30 Uhr, Feuershow, russische Show, Tanoura-Show und Bauchtanz, danach DJ, Countdown und Feuerwerk. Gefeiert wird bis spät in die Nacht.",
     booking: "Nur mit Reservierung. Reservieren Sie Ihren Tisch per WhatsApp.",
     cta: "Per WhatsApp reservieren",
     posterAlt: "Plakat der Silvesterfeier 2027 im Mamma Mia Beach Club",

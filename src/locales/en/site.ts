@@ -48,7 +48,7 @@ export const site = {
     tagline: "The best New Year’s Eve party in Hurghada is waiting for you.",
     title: "New Year’s Eve",
     date: "Thursday 31 December 2026, from 9 pm",
-    lead: "All-you-can-eat buffet, fire show, Russian show, Tanoura show and belly dance, then a DJ, the countdown and fireworks. The party goes on all night.",
+    lead: "All-you-can-eat buffet from 9 pm to 10:30 pm, fire show, Russian show, Tanoura show and belly dance, then a DJ, the countdown and fireworks. The party goes on all night.",
     booking: "Reservation only. Book your table on WhatsApp.",
     cta: "Book on WhatsApp",
     posterAlt: "Mamma Mia Beach Club New Year’s Eve 2027 poster",
