@@ -6,7 +6,8 @@ import type { Reservation } from "./types";
 
 /*
  * Each booking is its own blob, written once and never overwritten, so a
- * cached copy can never be stale. The folder name is derived from the admin
+ * cached copy can never be stale. An edit writes a new version next to the old
+ * one (<id>.v<time>.json) and then deletes the old one; the newest one wins. The folder name is derived from the admin
  * secret: blobs are public by URL, and customer names and phone numbers must
  * not sit at a guessable address.
  */
@@ -70,8 +71,23 @@ const listBlobs = async () => {
   return blobs;
 };
 
+/** Splits ".../res_x_y.v123.json" into its booking id and version (0 when never edited). */
+const parsePath = (pathname: string) => {
+  const [id, version] = pathname.slice(folder().length).replace(/\.json$/, "").split(".v");
+  return { id, version: Number(version ?? 0) };
+};
+
+const blobsOf = async (id: string) =>
+  (await listBlobs()).filter((blob) => parsePath(blob.pathname).id === id);
+
 const readBlob = async (): Promise<Reservation[]> => {
-  const blobs = await listBlobs();
+  const newest = new Map<string, { version: number; url: string }>();
+  for (const { pathname, url } of await listBlobs()) {
+    const { id, version } = parsePath(pathname);
+    const known = newest.get(id);
+    if (!known || version > known.version) newest.set(id, { version, url });
+  }
+  const blobs = [...newest.values()];
   const items = await Promise.all(
     blobs.map(async (blob) => {
       const response = await fetch(blob.url, { cache: "no-store" });
@@ -115,11 +131,42 @@ export const addReservation = async (
   return [...current, reservation].sort(byNumber);
 };
 
+/** Changes a booking's details; its id, ticket number and creation date stay. Null if it no longer exists. */
+export const updateReservation = async (
+  id: string,
+  input: Omit<Reservation, "id" | "number" | "createdAt">,
+): Promise<Reservation[] | null> => {
+  const current = await listReservations();
+  const existing = current.find((item) => item.id === id);
+  if (!existing) return null;
+  const updated: Reservation = { ...existing, ...input };
+  const items = current.map((item) => (item.id === id ? updated : item));
+
+  if (hasBlob()) {
+    const old = await blobsOf(id);
+    const latest = Math.max(0, ...old.map((blob) => parsePath(blob.pathname).version));
+    await put(
+      `${folder()}${id}.v${Math.max(Date.now(), latest + 1)}.json`,
+      JSON.stringify(updated),
+      { access: "public", contentType: "application/json", addRandomSuffix: false },
+    );
+    // The edit is saved at this point: a leftover old version is ignored on read.
+    if (old.length > 0) {
+      await del(old.map((blob) => blob.url)).catch((error) =>
+        console.error("[reservations] old version not deleted", error),
+      );
+    }
+  } else {
+    await writeLocal(items);
+  }
+  return items;
+};
+
 export const removeReservation = async (id: string): Promise<Reservation[]> => {
   assertStorageReady();
   if (hasBlob()) {
-    const target = (await listBlobs()).find((blob) => blob.pathname === `${folder()}${id}.json`);
-    if (target) await del(target.url);
+    const targets = await blobsOf(id);
+    if (targets.length > 0) await del(targets.map((blob) => blob.url));
   } else {
     await writeLocal((await readLocal()).filter((item) => item.id !== id));
   }

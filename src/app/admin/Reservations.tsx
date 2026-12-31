@@ -367,11 +367,89 @@ ${details}`,
 const field =
   "min-h-12 rounded-2xl border border-cream/15 bg-white/5 px-4 text-cream outline-none focus:border-gold";
 
+const EDIT_FIELDS = [
+  { name: "firstName", label: "Prénom", type: "text" },
+  { name: "lastName", label: "Nom", type: "text" },
+  { name: "phone", label: "Téléphone, avec l'indicatif", type: "tel" },
+  { name: "guests", label: "Nombre de personnes", type: "number", min: 1, max: 50 },
+  { name: "paid", label: "Montant payé (€)", type: "number", min: 0, step: "0.01" },
+  { name: "due", label: "Reste à payer sur place (€)", type: "number", min: 0, step: "0.01" },
+] as const;
+
+/** Edits one booking in place. The ticket is drawn from the booking, so it follows. */
+function EditForm({
+  reservation: r,
+  onSaved,
+  onCancel,
+}: {
+  reservation: Reservation;
+  onSaved: (items: Reservation[]) => void;
+  onCancel: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const body = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/reservations?id=${encodeURIComponent(r.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
+      if (!response.ok || !data?.reservations) {
+        setError(data?.error || "Modification impossible.");
+        return;
+      }
+      onSaved(data.reservations);
+    } catch {
+      setError("Connexion impossible. Réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="grid gap-5 sm:col-span-2">
+      <p className="text-sm font-semibold text-gold">Modifier {ticketCode(r.number)}</p>
+      <div className="grid gap-5 sm:grid-cols-2">
+        {EDIT_FIELDS.map(({ name, label, ...input }) => (
+          <label key={name} className="flex flex-col gap-2">
+            <span className="t-label text-cream/45">{label}</span>
+            <input name={name} defaultValue={r[name]} required autoComplete="off" className={field} {...input} />
+          </label>
+        ))}
+      </div>
+      {error ? <p role="alert" className="text-sm text-sunset">{error}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy} className="btn btn--primary">
+          {busy ? "Enregistrement…" : "Enregistrer les modifications"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={onCancel}
+          className="rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/70 hover:border-gold hover:text-gold"
+        >
+          Annuler
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export function Reservations() {
   const [items, setItems] = useState<Reservation[]>([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [editingId, setEditingId] = useState("");
+  const [editedId, setEditedId] = useState("");
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -583,36 +661,66 @@ export function Reservations() {
               key={r.id}
               className="grid gap-3 rounded-3xl border border-cream/12 bg-white/[0.03] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
             >
-              <div>
-                <p className="text-sm font-semibold text-gold">{ticketCode(r.number)}</p>
-                <p className="font-display mt-1 text-xl text-cream">
-                  {r.firstName} {r.lastName}
-                </p>
-                <p className="mt-1 text-sm text-cream/60">
-                  {r.phone}, {r.guests} pers., payé {euro(r.paid)}, reste sur place {euro(r.due)}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => onTicket(r)} className="btn btn--primary">
-                  Ouvrir le ticket PDF
-                </button>
-                <a
-                  href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(TICKET.message(r))}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold"
-                >
-                  Ouvrir WhatsApp
-                </a>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onDelete(r)}
-                  className="rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/70 hover:border-sunset hover:text-sunset"
-                >
-                  Supprimer
-                </button>
-              </div>
+              {editingId === r.id ? (
+                <EditForm
+                  reservation={r}
+                  onCancel={() => setEditingId("")}
+                  onSaved={(next) => {
+                    setItems(next);
+                    setEditingId("");
+                    setEditedId(r.id);
+                  }}
+                />
+              ) : (
+                <>
+                  <div>
+                    <p className="text-sm font-semibold text-gold">{ticketCode(r.number)}</p>
+                    <p className="font-display mt-1 text-xl text-cream">
+                      {r.firstName} {r.lastName}
+                    </p>
+                    <p className="mt-1 text-sm text-cream/60">
+                      {r.phone}, {r.guests} pers., payé {euro(r.paid)}, reste sur place {euro(r.due)}
+                    </p>
+                    {editedId === r.id ? (
+                      <p role="status" className="mt-1 text-sm text-gold">
+                        Modifié. Si le client a déjà son ticket, renvoyez-lui le nouveau.
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={() => onTicket(r)} className="btn btn--primary">
+                      Ouvrir le ticket PDF
+                    </button>
+                    <a
+                      href={`https://wa.me/${waNumber(r.phone)}?text=${encodeURIComponent(TICKET.message(r))}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold"
+                    >
+                      Ouvrir WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditedId("");
+                        setEditingId(r.id);
+                      }}
+                      className="rounded-full border border-cream/20 px-4 py-2 text-sm font-semibold text-cream hover:border-gold hover:text-gold"
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onDelete(r)}
+                      className="rounded-full border border-cream/20 px-4 py-2 text-sm text-cream/70 hover:border-sunset hover:text-sunset"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
