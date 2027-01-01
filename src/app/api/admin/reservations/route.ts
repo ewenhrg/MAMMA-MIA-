@@ -70,7 +70,7 @@ const readSplit = (input: object) => {
     PAYMENT_BOXES.filter(({ name }) => name in given).map(({ name }) => [name, toAmount(given[name])]),
   );
   const amounts = Object.values(split);
-  if (amounts.length < 2 || amounts.some(Number.isNaN)) return jsonError("Montants invalides.", 400);
+  if (amounts.length < 1 || amounts.some(Number.isNaN)) return jsonError("Montants invalides.", 400);
   const paid = toAmount(amounts.reduce((sum, amount) => sum + amount, 0));
   return (existing: Reservation) => ({
     split,

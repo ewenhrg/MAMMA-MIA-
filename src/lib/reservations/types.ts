@@ -16,7 +16,7 @@ export type Reservation = {
   cash?: boolean;
   link?: boolean;
   indoor?: boolean;
-  /** Amount paid through each box, in euros, asked when several are ticked. */
+  /** Amount paid through each box, in euros, asked as soon as one is ticked. */
   split?: Partial<Record<PaymentBox, number>>;
   /** ISO date-time the booking was entered. */
   createdAt: string;
@@ -36,12 +36,11 @@ export const waysPaid = (r: Reservation) => PAYMENT_BOXES.filter(({ name }) => r
 const cents = (value: number) => Math.round(value * 100);
 
 /**
- * How much was paid through each ticked box. Null when several boxes are ticked
- * and their amounts are missing or no longer add up to the amount paid.
+ * How much was paid through each ticked box. Null when an amount is missing or
+ * when they no longer add up to the amount paid.
  */
 export const paidByBox = (r: Reservation): Partial<Record<PaymentBox, number>> | null => {
   const ways = waysPaid(r);
-  if (ways.length <= 1) return Object.fromEntries(ways.map(({ name }) => [name, r.paid]));
   const amounts = ways.map(({ name }) => r.split?.[name]);
   if (amounts.some((amount) => amount === undefined)) return null;
   const sum = amounts.reduce<number>((total, amount) => total + cents(amount ?? 0), 0);

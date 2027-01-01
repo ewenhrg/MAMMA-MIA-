@@ -309,8 +309,8 @@ const paymentText = (r: Reservation) => {
 };
 
 /**
- * Amounts already paid, one line per payment box, then all together. A guest
- * with several boxes ticked and no amount for each gets a line of its own.
+ * Amounts already paid, one line per payment box, then all together. Guests
+ * ticked without an amount are counted on a line of their own.
  */
 const paymentTotals = (items: Reservation[]) => {
   const ticked = items.filter((r) => waysPaid(r).length > 0);
@@ -318,8 +318,10 @@ const paymentTotals = (items: Reservation[]) => {
     label: `Total ${label.toLowerCase()}`,
     amount: ticked.reduce((sum, r) => sum + (paidByBox(r)?.[name] ?? 0), 0),
   }));
-  const unsplit = sumUp(ticked.filter((r) => !paidByBox(r))).paid;
-  if (unsplit > 0) lines.push({ label: "Several ways, amounts not entered", amount: unsplit });
+  const missing = ticked.filter((r) => !paidByBox(r));
+  if (missing.length > 0) {
+    lines.push({ label: `Amount not entered (${missing.length} booking(s))`, amount: sumUp(missing).paid });
+  }
   const all = `Total ${PAYMENT_BOXES.map(({ label }) => label.toLowerCase()).join(" + ")}`;
   return `<table class="totals">
   <tbody>${lines.map(({ label, amount }) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
@@ -482,7 +484,7 @@ function EditForm({
   );
 }
 
-/** Asks how much was paid through each ticked box, when there are several. */
+/** Asks how much was paid through each ticked box. */
 function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSaved: (items: Reservation[]) => void }) {
   const ways = waysPaid(r);
   const [amounts, setAmounts] = useState<Partial<Record<PaymentBox, string>>>(() =>
@@ -509,7 +511,7 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
       });
       const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
       if (!response.ok || !data?.reservations) {
-        setError(data?.error || "Montants non enregistrés. Réessayez.");
+        setError(data?.error || "Enregistrement impossible. Réessayez.");
         return;
       }
       onSaved(data.reservations);
@@ -543,7 +545,7 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
         ))}
       </div>
       {upToDate ? (
-        <p role="status" className="text-sm text-gold">Montants enregistrés.</p>
+        <p role="status" className="text-sm text-gold">{ways.length > 1 ? "Montants enregistrés." : "Montant enregistré."}</p>
       ) : (
         <>
           {filled ? (
@@ -552,7 +554,7 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
             </p>
           ) : null}
           <button type="submit" disabled={busy} className="btn btn--primary w-fit">
-            {busy ? "Enregistrement…" : "Enregistrer les montants"}
+            {busy ? "Enregistrement…" : ways.length > 1 ? "Enregistrer les montants" : "Enregistrer le montant"}
           </button>
         </>
       )}
@@ -844,7 +846,7 @@ export function Reservations() {
                         </label>
                       ))}
                     </div>
-                    {waysPaid(r).length > 1 ? (
+                    {waysPaid(r).length > 0 ? (
                       <SplitForm
                         // A new set of boxes, or an edited amount, starts from what is stored.
                         key={`${waysPaid(r).map(({ name }) => name).join()}:${r.paid}`}
