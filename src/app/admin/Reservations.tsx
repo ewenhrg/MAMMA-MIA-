@@ -293,27 +293,33 @@ ${body}<script>window.onload = function () { window.print(); };</script>
   return true;
 }
 
+/** The payment boxes ticked for a booking. */
+const waysPaid = (r: Reservation) => PAYMENT_BOXES.filter(({ name }) => r[name]);
+
+/** "Paid in cash", "Paid in cash and by link"..., or nothing when no box is ticked. */
 const paymentText = (r: Reservation) => {
-  if (r.cash && r.link) return "Paid in cash and by link";
-  if (r.cash) return "Paid in cash";
-  return r.link ? "Paid by link" : "";
+  const ways = waysPaid(r).map(({ how }) => how);
+  return ways.length > 0 ? `Paid ${new Intl.ListFormat("en-GB").format(ways)}` : "";
 };
 
 /**
- * Amounts already paid in cash, by link, and both together. When a guest has
- * both boxes ticked the split is unknown, so that amount gets its own line.
+ * Amounts already paid, one line per payment box, then all together. When a
+ * guest has several boxes ticked the split is unknown, so that amount gets its
+ * own line and is counted once.
  */
 const paymentTotals = (items: Reservation[]) => {
-  const paidBy = (test: (r: Reservation) => boolean | undefined) => sumUp(items.filter(test)).paid;
-  const mixed = paidBy((r) => r.cash && r.link);
-  const lines: [string, number][] = [
-    ["Total cash", paidBy((r) => r.cash && !r.link)],
-    ["Total link", paidBy((r) => r.link && !r.cash)],
-  ];
-  if (mixed > 0) lines.push(["Paid partly in cash, partly by link", mixed]);
+  const paidBy = (test: (ways: ReturnType<typeof waysPaid>) => boolean) =>
+    sumUp(items.filter((r) => test(waysPaid(r)))).paid;
+  const lines = PAYMENT_BOXES.map(({ name, label }) => ({
+    label: `Total ${label.toLowerCase()}`,
+    amount: paidBy((ways) => ways.length === 1 && ways[0].name === name),
+  }));
+  const mixed = paidBy((ways) => ways.length > 1);
+  if (mixed > 0) lines.push({ label: "Paid in several ways", amount: mixed });
+  const all = `Total ${PAYMENT_BOXES.map(({ label }) => label.toLowerCase()).join(" + ")}`;
   return `<table class="totals">
-  <tbody>${lines.map(([label, amount]) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td>Total cash + link</td><td class="n">${euro(paidBy((r) => r.cash || r.link))}</td></tr></tfoot>
+  <tbody>${lines.map(({ label, amount }) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td>${all}</td><td class="n">${euro(paidBy((ways) => ways.length > 0))}</td></tr></tfoot>
 </table>`;
 };
 
@@ -348,7 +354,7 @@ ${paymentTotals(items)}`,
 }
 
 /** Bookings with at least something paid, whether a deposit or the full amount, or ticked as paid. */
-const withPayment = (items: Reservation[]) => items.filter((r) => r.paid > 0 || r.cash || r.link);
+const withPayment = (items: Reservation[]) => items.filter((r) => r.paid > 0 || waysPaid(r).length > 0);
 
 /** Bookings grouped by party size, smallest first. */
 const byPartySize = (items: Reservation[]) => {

@@ -12,17 +12,19 @@ export type Reservation = {
   paid: number;
   /** Amount left to pay at the door, in euros. */
   due: number;
-  /** How the guest paid, ticked in /admin. Both can be true; missing until first ticked. */
+  /** How the guest paid, ticked in /admin. Several can be true; missing until first ticked. */
   cash?: boolean;
   link?: boolean;
+  indoor?: boolean;
   /** ISO date-time the booking was entered. */
   createdAt: string;
 };
 
-/** The boxes ticked for each booking in /admin. */
+/** The boxes ticked for each booking in /admin; `how` follows "Paid" in the PDF lists. */
 export const PAYMENT_BOXES = [
-  { name: "cash", label: "Cash" },
-  { name: "link", label: "Link" },
+  { name: "cash", label: "Cash", how: "in cash" },
+  { name: "link", label: "Link", how: "by link" },
+  { name: "indoor", label: "Indoor", how: "indoor" },
 ] as const;
 export type PaymentBox = (typeof PAYMENT_BOXES)[number]["name"];
 
