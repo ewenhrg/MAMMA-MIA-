@@ -3,16 +3,23 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
   PAYMENT_BOXES,
+  cancelledOf,
+  dueAfter,
   paidByBox,
-  priceOf,
   ticketCode,
   waysPaid,
   type PaymentBox,
   type Reservation,
 } from "@/lib/reservations/types";
+import { accountsOf, overpaidBy } from "@/lib/reservations/accounting";
+import { Accounting, euros } from "./Accounting";
 
+/** An amount as written in the English tickets and PDF lists: "1,200 €", "70.50 €". */
 const euro = (value: number) =>
-  `${value.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
+  `${value.toLocaleString("en-GB", {
+    minimumFractionDigits: Math.round(value * 100) % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  })} €`;
 
 /** Customer-facing copy (ticket and WhatsApp message) is English only. */
 const TICKET = {
@@ -284,6 +291,9 @@ function openPrintPage(title: string, items: Reservation[], body: string) {
   table.list { font-size: 10pt; }
   table.list th { white-space: normal; }
   table.list td:first-child { white-space: nowrap; }
+  table.summary { width: 110mm; }
+  tr.total td { font-weight: 700; border-bottom-color: #0b2530; }
+  table.checks, table.ledger { font-size: 10pt; }
   table.totals { width: 90mm; margin: 24px 0 0 auto; break-inside: avoid; }
   h2 { font-size: 13pt; margin: 22px 0 6px; break-after: avoid; }
   tr { break-inside: avoid; }
@@ -306,7 +316,9 @@ const paymentText = (r: Reservation) => {
   const boxes = waysPaid(r);
   const amounts = boxes.length > 1 ? paidByBox(r) : null;
   const ways = boxes.map(({ name, how }) => (amounts ? `${euro(amounts[name] ?? 0)} ${how}` : how));
-  return ways.length > 0 ? `Paid ${new Intl.ListFormat("en-GB").format(ways)}` : "";
+  const paid = ways.length > 0 ? `Paid ${new Intl.ListFormat("en-GB").format(ways)}` : "";
+  if (!r.noShow) return paid;
+  return paid ? `${paid}, did not come` : "Did not come";
 };
 
 /**
@@ -357,6 +369,72 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
   <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td></td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
 </table>
 ${paymentTotals(items)}`,
+  );
+}
+
+/** The accounts: totals, what is left to check, then every booking with its amounts. */
+function printAccounts(items: Reservation[]) {
+  const accounts = accountsOf(items);
+  const { boxes, unsorted, received, due, overpaid, expected } = accounts;
+  const amount = (value: number) => `<td class="n">${euro(value)}</td>`;
+  const unlessZero = (value: number) => (value > 0 ? amount(value) : "<td></td>");
+  const guest = (r: Reservation) =>
+    `<td>${ticketCode(r.number)}</td><td>${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}${r.noShow ? " (did not come)" : ""}</td>`;
+
+  const summary = [
+    ...boxes.map(({ label, amount: value }) => ({ label, value })),
+    ...(unsorted > 0 ? [{ label: "Paid, method not recorded", value: unsorted }] : []),
+    { label: "Total received", value: received, total: true },
+    { label: "Left to collect", value: due },
+    ...(overpaid > 0 ? [{ label: "Paid above the price", value: -overpaid }] : []),
+    { label: "Total expected", value: expected, total: true },
+    ...(accounts.noShows.length > 0
+      ? [{ label: `Did not come (${accounts.noShows.length}), cancelled`, value: accounts.cancelled }]
+      : []),
+  ];
+  const checks = [
+    ...accounts.owing.map((r) => ({ r, what: "Left to pay", value: r.due })),
+    ...accounts.noBox.map((r) => ({ r, what: "Payment method not recorded", value: r.paid })),
+    ...accounts.noAmount.map((r) => ({ r, what: "Amount not entered", value: r.paid })),
+    ...accounts.tooMuch.map((r) => ({ r, what: "Paid above the price", value: overpaidBy(r) })),
+  ];
+
+  return openPrintPage(
+    "New-Year-2027-accounts",
+    items,
+    `<h2>Accounts</h2>
+<table class="summary">
+  <tbody>${summary
+    .map(({ label, value, total }) => `<tr${total ? ' class="total"' : ""}><td>${label}</td>${amount(value)}</tr>`)
+    .join("")}</tbody>
+</table>
+<h2>To check (${checks.length})</h2>
+${
+  checks.length === 0
+    ? "<p>Nothing: every guest has paid, and every amount is recorded.</p>"
+    : `<table class="checks">
+  <thead><tr><th>Ticket</th><th>Guest</th><th>Phone</th><th>What to check</th><th class="n">Amount</th></tr></thead>
+  <tbody>${checks
+    .map(({ r, what, value }) => `<tr>${guest(r)}<td>${escapeHtml(r.phone)}</td><td>${what}</td>${amount(value)}</tr>`)
+    .join("")}</tbody>
+</table>`
+}
+<h2>Every booking</h2>
+<table class="ledger">
+  <thead><tr><th>Ticket</th><th>Guest</th><th class="n">Price</th>${boxes
+    .map(({ label }) => `<th class="n">${label}</th>`)
+    .join("")}<th class="n">Not recorded</th><th class="n">Left to pay</th></tr></thead>
+  <tbody>${items
+    .map((r) => {
+      const split = paidByBox(r);
+      const sorted = split !== null && waysPaid(r).length > 0;
+      return `<tr>${guest(r)}${amount(r.paid + r.due - overpaidBy(r))}${boxes
+        .map(({ name }) => unlessZero(split?.[name] ?? 0))
+        .join("")}${unlessZero(sorted ? 0 : r.paid)}${unlessZero(r.due)}</tr>`;
+    })
+    .join("")}</tbody>
+  <tfoot><tr><td colspan="2">Total</td>${[expected, ...boxes.map((box) => box.amount), unsorted, due].map(amount).join("")}</tr></tfoot>
+</table>`,
   );
 }
 
@@ -551,7 +629,7 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
         <>
           {filled ? (
             <p className="text-sm text-cream/70">
-              Payé en tout {euro(paid)}, reste sur place {euro(Math.max(0, priceOf(r) - paid))}
+              Payé en tout {euros(paid)}, reste sur place {euros(dueAfter(r, paid))}
             </p>
           ) : null}
           <button type="submit" disabled={busy} className="btn btn--primary w-fit">
@@ -626,24 +704,27 @@ export function Reservations() {
   };
 
   /**
-   * Saves a payment box as soon as it is clicked. Only this booking is updated
+   * Saves a box as soon as it is clicked. Only this booking is updated
    * on screen, so ticking several guests in a row never undoes another one.
    */
-  const onPaymentBox = async (r: Reservation, box: PaymentBox, ticked: boolean) => {
-    const show = (value: boolean | undefined) =>
-      setItems((current) => current.map((item) => (item.id === r.id ? { ...item, [box]: value } : item)));
+  const onBox = async (r: Reservation, box: PaymentBox | "noShow", ticked: boolean) => {
+    const show = (change: Partial<Reservation>) =>
+      setItems((current) => current.map((item) => (item.id === r.id ? { ...item, ...change } : item)));
     setSavingIds((ids) => [...ids, r.id]);
     setUnsavedId("");
-    show(ticked);
+    show({ [box]: ticked });
     try {
       const response = await fetch(`/api/admin/reservations?id=${encodeURIComponent(r.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [box]: ticked }),
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await readJson<{ reservations?: Reservation[] }>(response);
+      const saved = data?.reservations?.find((item) => item.id === r.id);
+      if (!response.ok || !saved) throw new Error(`HTTP ${response.status}`);
+      show(saved);
     } catch {
-      show(r[box]);
+      show({ [box]: r[box] });
       setUnsavedId(r.id);
     } finally {
       setSavingIds((ids) => ids.filter((id) => id !== r.id));
@@ -746,6 +827,15 @@ export function Reservations() {
         </div>
       </div>
 
+      {items.length > 0 ? (
+        <Accounting
+          items={items}
+          onExport={() => {
+            if (!printAccounts(items)) setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
+          }}
+        />
+      ) : null}
+
       <form
         onSubmit={onCreate}
         className="mt-8 grid gap-5 rounded-3xl border border-cream/12 bg-white/[0.03] p-6 sm:p-8"
@@ -796,7 +886,7 @@ export function Reservations() {
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <h3 className="font-display text-2xl text-cream">
-          Clients ({items.length}) : {totals.guests} pers., payé {euro(totals.paid)}, reste {euro(totals.due)}
+          Clients ({items.length}) : {totals.guests} pers., payé {euros(totals.paid)}, reste {euros(totals.due)}
         </h3>
         <p className="text-sm text-cream/55">Tickets et liste PDF en anglais.</p>
       </div>
@@ -808,7 +898,8 @@ export function Reservations() {
           {items.map((r) => (
             <li
               key={r.id}
-              className="grid gap-3 rounded-3xl border border-cream/12 bg-white/[0.03] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+              id={r.id}
+              className="grid scroll-mt-4 gap-3 rounded-3xl border border-cream/12 target:border-gold bg-white/[0.03] p-4 sm:grid-cols-[1fr_auto] sm:items-center"
             >
               {editingId === r.id ? (
                 <EditForm
@@ -828,7 +919,7 @@ export function Reservations() {
                       {r.firstName} {r.lastName}
                     </p>
                     <p className="mt-1 text-sm text-cream/60">
-                      {r.phone}, {r.guests} pers., payé {euro(r.paid)}, reste sur place {euro(r.due)}
+                      {r.phone}, {r.guests} pers., payé {euros(r.paid)}, reste sur place {euros(r.due)}
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {PAYMENT_BOXES.map(({ name, label }) => (
@@ -840,13 +931,28 @@ export function Reservations() {
                             type="checkbox"
                             checked={r[name] ?? false}
                             disabled={savingIds.includes(r.id)}
-                            onChange={(e) => onPaymentBox(r, name, e.target.checked)}
+                            onChange={(e) => onBox(r, name, e.target.checked)}
                             className="size-5 cursor-pointer accent-gold"
                           />
                           {label}
                         </label>
                       ))}
+                      <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-cream/20 px-4 text-sm font-semibold text-cream hover:border-sunset has-checked:border-sunset has-disabled:opacity-60">
+                        <input
+                          type="checkbox"
+                          checked={r.noShow ?? false}
+                          disabled={savingIds.includes(r.id)}
+                          onChange={(e) => onBox(r, "noShow", e.target.checked)}
+                          className="size-5 cursor-pointer accent-sunset"
+                        />
+                        Pas venu
+                      </label>
                     </div>
+                    {r.noShow ? (
+                      <p role="status" className="mt-2 text-sm text-cream/70">
+                        Pas venu : {euros(cancelledOf(r))} de reste annulés.
+                      </p>
+                    ) : null}
                     {waysPaid(r).length > 0 ? (
                       <SplitForm
                         // A new set of boxes, or an edited amount, starts from what is stored.

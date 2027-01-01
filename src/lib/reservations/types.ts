@@ -20,6 +20,8 @@ export type Reservation = {
   indoor?: boolean;
   /** Amount paid through each box, in euros, asked as soon as one is ticked. */
   split?: Partial<Record<PaymentBox, number>>;
+  /** Ticked in /admin when the guest did not come: nothing is left to pay, and `price` keeps what was. */
+  noShow?: boolean;
   /** ISO date-time the booking was entered. */
   createdAt: string;
 };
@@ -39,6 +41,13 @@ const cents = (value: number) => Math.round(value * 100);
 
 /** Full price of a booking; older ones only hold what is paid and what is left. */
 export const priceOf = (r: Reservation) => r.price ?? (cents(r.paid) + cents(r.due)) / 100;
+
+/** What is left to pay on a booking once `paid` is paid; nothing when the guest did not come. */
+export const dueAfter = (r: Reservation, paid: number) =>
+  r.noShow ? 0 : Math.max(0, cents(priceOf(r)) - cents(paid)) / 100;
+
+/** What a guest who did not come would still have had to pay. */
+export const cancelledOf = (r: Reservation) => (r.noShow ? dueAfter({ ...r, noShow: false }, r.paid) : 0);
 
 /**
  * How much was paid through each ticked box. Null when an amount is missing or

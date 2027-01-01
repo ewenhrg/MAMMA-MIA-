@@ -8,7 +8,7 @@ import {
   ReservationsStorageError,
   updateReservation,
 } from "@/lib/reservations/store";
-import { PAYMENT_BOXES, priceOf, type Reservation } from "@/lib/reservations/types";
+import { PAYMENT_BOXES, dueAfter, priceOf, type Reservation } from "@/lib/reservations/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -75,13 +75,41 @@ const readSplit = (input: object) => {
   return (existing: Reservation) => ({
     split,
     paid,
-    due: toAmount(Math.max(0, priceOf(existing) - paid)),
+    due: dueAfter(existing, paid),
     price: priceOf(existing),
   });
 };
 
 const readBody = async (request: Request) =>
   (await request.json().catch(() => null)) as Record<string, unknown> | null;
+
+/**
+ * Guest marked as not come: nothing left to pay, and no payment box either if
+ * nothing was paid. Unmarked, what was left is due again.
+ */
+const setNoShow = (noShow: boolean) => (existing: Reservation) => ({
+  ...(noShow && existing.paid === 0 ? Object.fromEntries(PAYMENT_BOXES.map(({ name }) => [name, false])) : {}),
+  noShow,
+  price: priceOf(existing),
+  due: dueAfter({ ...existing, noShow }, existing.paid),
+});
+
+/** Edited details. A guest who did not come keeps the price, unless something is due again. */
+const editDetails = (details: Exclude<ReturnType<typeof readDetails>, Response>) => (existing: Reservation) =>
+  existing.noShow && details.due === 0
+    ? { ...details, price: Math.max(priceOf(existing), details.paid) }
+    : { ...details, noShow: false };
+
+/** What an edit changes: one box, the amount paid through each box, or the details. */
+const readChange = (body: Record<string, unknown>) => {
+  // A payment box is saved on its own; the edit form sends the other details and leaves the boxes as is.
+  const box = PAYMENT_BOXES.find(({ name }) => typeof body[name] === "boolean");
+  if (box) return { [box.name]: body[box.name] === true };
+  if (typeof body.noShow === "boolean") return setNoShow(body.noShow);
+  if (body.split && typeof body.split === "object") return readSplit(body.split);
+  const details = readDetails(body);
+  return details instanceof Response ? details : editDetails(details);
+};
 
 export const GET = () =>
   handle(async () => {
@@ -104,15 +132,9 @@ export const PATCH = (request: Request) =>
     if (!validId(id)) return jsonError("Identifiant manquant.", 400);
     const body = await readBody(request);
     if (!body) return jsonError("Requête invalide.", 400);
-    // A payment box is saved on its own; the edit form sends the other details and leaves the boxes as is.
-    const box = PAYMENT_BOXES.find(({ name }) => typeof body[name] === "boolean");
-    const details = box
-      ? { [box.name]: body[box.name] === true }
-      : body.split && typeof body.split === "object"
-        ? readSplit(body.split)
-        : readDetails(body);
-    if (details instanceof Response) return details;
-    const reservations = await updateReservation(id, details);
+    const change = readChange(body);
+    if (change instanceof Response) return change;
+    const reservations = await updateReservation(id, change);
     if (!reservations) return jsonError("Cette réservation n'existe plus.", 404);
     return NextResponse.json({ reservations });
   }, "PATCH");
