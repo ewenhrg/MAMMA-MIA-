@@ -43,15 +43,12 @@ export const site: Translated<Site> = {
     ],
   },
 
-  newYear: {
-    tagline: "La plus belle soirée du Nouvel An à Hurghada vous attend.",
-    title: "Réveillon du Nouvel An",
-    date: "Jeudi 31 décembre 2026, dès 21 h",
-    lead: "Buffet à volonté de 21 h à 22 h 30, spectacle de feu, spectacle russe, Tanoura et danse orientale, puis DJ, compte à rebours et feu d’artifice. La fête continue jusqu’au bout de la nuit.",
-    booking: "Sur réservation uniquement. Réservez votre table sur WhatsApp.",
-    cta: "Réserver sur WhatsApp",
-    posterAlt: "Affiche du réveillon du Nouvel An 2027 au Mamma Mia Beach Club",
-    message: "Bonjour, je souhaite réserver une table pour le réveillon du Nouvel An (31 décembre). Nombre de personnes : ",
+  /** Around the events added in /admin; their own title and text come from there. */
+  events: {
+    label: "Événements au Mamma Mia",
+    next: "Et ensuite",
+    /** Followed by the start time. */
+    from: "dès",
   },
 
   menu: {

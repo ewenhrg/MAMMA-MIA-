@@ -174,6 +174,24 @@ section.block { padding: clamp(4.5rem, 10vw, 8rem) 0; scroll-margin-top: 1rem; }
 .block__head p { color: var(--ink-soft); }
 @media (max-width: 860px) { .block__head { grid-template-columns: 1fr; } }
 
+/* Events added in /admin. Posters are shown whole, never cropped. */
+section.events { padding: clamp(3rem, 6vw, 5rem) 0; background: var(--sand); }
+.event { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.75rem, 5vw, 5rem); align-items: center; }
+.event--text { grid-template-columns: minmax(0, 46rem); }
+.event > div { min-width: 0; overflow-wrap: break-word; }
+.event__image { justify-self: center; width: auto; height: auto; max-width: 100%; max-height: 42rem; border-radius: 4px; box-shadow: 0 30px 60px -30px rgba(11, 37, 48, 0.6); }
+.event__when { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; color: var(--gold-text); }
+.event__text { margin-top: 1.1rem; color: var(--ink-soft); white-space: pre-line; }
+.events__next { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 2rem; border-top: 1px solid var(--line); }
+.events__next ul { list-style: none; margin-top: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem clamp(2rem, 5vw, 5rem); }
+.events__next li { display: flex; gap: 1.25rem; align-items: flex-start; }
+.events__next li > div { min-width: 0; overflow-wrap: break-word; }
+.events__next img { flex: none; width: 6.5rem; height: 8rem; object-fit: cover; border-radius: 3px; }
+.events__next h4 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.2; }
+.events__next .event__when { margin-top: 0.3rem; font-size: 1rem; }
+.events__next .event__text { margin-top: 0.4rem; font-size: 0.97rem; }
+@media (max-width: 860px) { .event { grid-template-columns: 1fr; } .event__image { max-height: none; } }
+
 /* Menu */
 .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 clamp(2rem, 4vw, 3.5rem); }
 .menu h3 { font-family: var(--display); font-weight: 400; font-size: 1.85rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--gold-text); }
@@ -187,20 +205,6 @@ section.block { padding: clamp(4.5rem, 10vw, 8rem) 0; scroll-margin-top: 1rem; }
 @media (max-width: 640px) { .menu { grid-template-columns: 1fr; gap: 2.5rem; } }
 
 /* Lounge (dark) */
-/* New Year's Eve */
-.nye { background: var(--sand); }
-.nye__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-.nye__poster { border-radius: 4px; overflow: hidden; box-shadow: 0 34px 70px -28px rgba(11, 37, 48, 0.7), 0 0 0 1px rgba(138, 100, 32, 0.25); }
-.nye__poster img { display: block; width: 100%; height: auto; }
-.nye__tagline { margin-bottom: 1rem; font-family: var(--display); font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.2; color: var(--gold-text); text-wrap: balance; }
-.nye__date { margin-top: 1rem; font-size: 1.15rem; font-weight: 600; color: var(--gold-text); }
-.nye .lead { margin-top: 1.25rem; color: var(--ink-soft); }
-.nye__booking { margin-top: 1.25rem; font-weight: 500; }
-.nye__cta { margin-top: 1.75rem; }
-.btn--whatsapp { background: #0f7f43; color: #fff; }
-.btn--whatsapp:hover { background: #0c6b38; }
-@media (max-width: 860px) { .nye__grid { grid-template-columns: 1fr; } .nye__poster { max-width: 30rem; } }
-
 .lounge { background: var(--night); color: var(--salt); }
 .lounge__grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .lounge__photo { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 999px 999px 3px 3px / 260px 260px 3px 3px; }

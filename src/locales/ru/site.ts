@@ -43,15 +43,12 @@ export const site: Translated<Site> = {
     ],
   },
 
-  newYear: {
-    tagline: "Лучшая новогодняя ночь в Хургаде ждёт вас.",
-    title: "Новогодняя ночь",
-    date: "Четверг, 31 декабря 2026, с 21:00",
-    lead: "Шведский стол без ограничений с 21:00 до 22:30, огненное шоу, русское шоу, шоу танура и танец живота, затем DJ, обратный отсчёт и фейерверк. Праздник продолжается всю ночь.",
-    booking: "Только по предварительной брони. Забронируйте столик в WhatsApp.",
-    cta: "Забронировать в WhatsApp",
-    posterAlt: "Афиша новогодней ночи 2027 в Mamma Mia Beach Club",
-    message: "Здравствуйте, хочу забронировать столик на новогоднюю ночь (31 декабря). Количество гостей: ",
+  /** Around the events added in /admin; their own title and text come from there. */
+  events: {
+    label: "События в Mamma Mia",
+    next: "Скоро",
+    /** Followed by the start time. */
+    from: "с",
   },
 
   menu: {

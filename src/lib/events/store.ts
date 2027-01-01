@@ -1,12 +1,14 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { put, list, del, head } from "@vercel/blob";
+import { put, list, del } from "@vercel/blob";
 import { isEventExpired, type VenueEvent } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DATA_FILE = path.join(DATA_DIR, "events.json");
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "events");
-const BLOB_JSON = "events/events.json";
+const BLOB_LISTS = "events/list/";
+/** Single file used before the lists above; read only when there is no list yet. */
+const BLOB_LEGACY = "events/events.json";
 
 const hasBlob = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim());
 const isVercel = () => Boolean(process.env.VERCEL);
@@ -47,35 +49,44 @@ const writeLocal = async (events: VenueEvent[]) => {
   await fs.writeFile(DATA_FILE, JSON.stringify(events, null, 2), "utf8");
 };
 
+/*
+ * Every save writes the whole list to a new file named after the time, and the
+ * newest file wins. Overwriting one file would let the Blob CDN serve the old
+ * list for a while, which could hide an event or drop it on the next save.
+ */
+const savedLists = async () => {
+  const { blobs } = await list({ prefix: BLOB_LISTS });
+  return blobs.sort((x, y) => y.pathname.localeCompare(x.pathname));
+};
+
 const readBlob = async (): Promise<VenueEvent[]> => {
-  try {
-    const meta = await head(BLOB_JSON);
-    if (!meta?.url) return [];
-    const response = await fetch(meta.url, { cache: "no-store" });
-    if (!response.ok) return [];
-    const parsed = (await response.json()) as VenueEvent[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    const listed = await list({ prefix: "events/" });
-    const file = listed.blobs.find(
-      (blob) => blob.pathname === BLOB_JSON || blob.pathname.endsWith("events.json"),
-    );
-    if (!file?.url) return [];
-    const response = await fetch(file.url, { cache: "no-store" });
-    if (!response.ok) return [];
-    const parsed = (await response.json()) as VenueEvent[];
-    return Array.isArray(parsed) ? parsed : [];
+  const [newest] = await savedLists();
+  const url = newest?.url ?? (await list({ prefix: BLOB_LEGACY })).blobs[0]?.url;
+  if (!url) return [];
+  let response = await fetch(url, { cache: "no-store" });
+  for (let retry = 0; retry < 2 && !response.ok; retry += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    response = await fetch(url, { cache: "no-store" });
   }
+  // Never treat a failed read as "no events": the next save would erase them.
+  if (!response.ok) throw new Error(`Events list unreadable (HTTP ${response.status})`);
+  const parsed = (await response.json()) as VenueEvent[];
+  return Array.isArray(parsed) ? parsed : [];
 };
 
 const writeBlob = async (events: VenueEvent[]) => {
-  assertStorageReady();
-  await put(BLOB_JSON, JSON.stringify(events, null, 2), {
+  const old = await savedLists();
+  const latest = Number(old[0]?.pathname.slice(BLOB_LISTS.length).replace(".json", "") ?? 0);
+  await put(`${BLOB_LISTS}${Math.max(Date.now(), latest + 1)}.json`, JSON.stringify(events, null, 2), {
     access: "public",
     contentType: "application/json",
     addRandomSuffix: false,
-    allowOverwrite: true,
   });
+  // Keep the previous list for a reader that has just been given its address.
+  const outdated = old.slice(1).map((blob) => blob.url);
+  if (outdated.length > 0) {
+    await del(outdated).catch((error) => console.error("[events] old lists not deleted", error));
+  }
 };
 
 export const storageMode = () => (hasBlob() ? "blob" : isVercel() ? "unavailable" : "local");
@@ -83,9 +94,14 @@ export const storageMode = () => (hasBlob() ? "blob" : isVercel() ? "unavailable
 export const pruneEvents = (events: VenueEvent[]) =>
   events.filter((event) => !isEventExpired(event));
 
-export const listEvents = async (): Promise<VenueEvent[]> => {
+/** Every stored event, without purging the expired ones. */
+export const readEvents = async (): Promise<VenueEvent[]> => {
   assertStorageReady();
-  const events = hasBlob() ? await readBlob() : await readLocal();
+  return hasBlob() ? readBlob() : readLocal();
+};
+
+export const listEvents = async (): Promise<VenueEvent[]> => {
+  const events = await readEvents();
   const kept = pruneEvents(events).sort((a, b) => a.date.localeCompare(b.date));
   if (kept.length !== events.length) {
     await saveEvents(kept);

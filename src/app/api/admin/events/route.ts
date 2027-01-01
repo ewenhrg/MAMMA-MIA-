@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/events/auth";
+import { refreshPublicEvents } from "@/lib/events/public";
 import {
   addEvent,
   deleteEventImage,
@@ -100,6 +101,7 @@ export async function POST(request: Request) {
     };
 
     const events = await addEvent(event);
+    refreshPublicEvents();
     return NextResponse.json({ event, events });
   } catch (error) {
     if (error instanceof EventsStorageError) {
@@ -126,6 +128,7 @@ export async function DELETE(request: Request) {
     const target = current.find((event) => event.id === id);
     await deleteEventImage(target?.image);
     const events = await removeEvent(id);
+    refreshPublicEvents();
     return NextResponse.json({ events });
   } catch (error) {
     if (error instanceof EventsStorageError) {

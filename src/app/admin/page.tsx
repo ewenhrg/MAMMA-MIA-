@@ -104,8 +104,9 @@ export default function AdminPage() {
     setEvents([]);
   };
 
-  const onCreate = async (event: FormEvent) => {
+  const onCreate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setBusy(true);
     setError("");
     setMessage("");
@@ -142,7 +143,9 @@ export default function AdminPage() {
       setTime("");
       setCategory("special");
       setImage(null);
-      setMessage("Événement ajouté.");
+      // Also clears the file field, which would otherwise still show the last image.
+      formElement.reset();
+      setMessage("Événement ajouté. Il est affiché sur la page d'accueil.");
     } finally {
       setBusy(false);
     }
@@ -229,8 +232,9 @@ export default function AdminPage() {
           <p className="t-eyebrow text-gold">Admin</p>
           <h1 className="font-display mt-2 text-4xl text-cream">Événements</h1>
           <p className="t-body mt-2 max-w-[48ch] text-cream/55">
-            Ajoutez un titre, un texte, une date et une image. Les événements
-            disparaissent automatiquement 2 jours après leur date.
+            Le prochain événement s&apos;affiche en haut de la page
+            d&apos;accueil, juste sous les photos, et les suivants en dessous.
+            Chacun quitte le site une fois sa date passée.
           </p>
         </div>
         <button
@@ -291,6 +295,7 @@ export default function AdminPage() {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
+              min={new Date().toISOString().slice(0, 10)}
               required
               className="min-h-12 rounded-2xl border border-cream/15 bg-white/5 px-4 text-cream outline-none focus:border-gold"
             />
