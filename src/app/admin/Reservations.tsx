@@ -14,7 +14,7 @@ import {
 import { accountsOf, overpaidBy } from "@/lib/reservations/accounting";
 import { Accounting, euros } from "./Accounting";
 
-/** An amount as written in the English tickets and PDF lists: "1,200 €", "70.50 €". */
+/** An amount as written in the English tickets and WhatsApp messages: "1,200 €", "70.50 €". */
 const euro = (value: number) =>
   `${value.toLocaleString("en-GB", {
     minimumFractionDigits: Math.round(value * 100) % 100 === 0 ? 0 : 2,
@@ -267,16 +267,19 @@ const waNumber = (phone: string) => phone.replace(/\D/g, "").replace(/^00/, "");
 
 /* ----------------------------------------------------------------- list */
 
+/** "1 client", "2 clients". */
+const count = (n: number, noun: string) => `${n} ${noun}${n > 1 ? "s" : ""}`;
+
 const sumUp = (items: Reservation[]) =>
   items.reduce(
     (sum, r) => ({ guests: sum.guests + r.guests, paid: sum.paid + r.paid, due: sum.due + r.due }),
     { guests: 0, paid: 0, due: 0 },
   );
 
-/** Opens an A4 page in a new tab; the print dialog saves it as PDF. */
+/** Opens an A4 page in a new tab; the print dialog saves it as PDF. The lists are for the team, so in French. */
 function openPrintPage(title: string, items: Reservation[], body: string) {
-  const printed = new Date().toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+  const printed = new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <title>${title}</title>
 <style>
   @page { size: A4; margin: 14mm; }
@@ -295,12 +298,13 @@ function openPrintPage(title: string, items: Reservation[], body: string) {
   tr.total td { font-weight: 700; border-bottom-color: #0b2530; }
   table.checks, table.ledger { font-size: 10pt; }
   table.totals { width: 90mm; margin: 24px 0 0 auto; break-inside: avoid; }
+  p.note { margin: 6px 0 0 auto; width: 90mm; }
   h2 { font-size: 13pt; margin: 22px 0 6px; break-after: avoid; }
   tr { break-inside: avoid; }
   tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
 </style></head><body>
-<h1>New Year’s Eve 2027, Mamma Mia Beach Club</h1>
-<p>Thursday 31 December 2026, from 9 pm. ${items.length} booking(s), ${sumUp(items).guests} guest(s). Printed on ${printed}.</p>
+<h1>Nouvel An 2027, Mamma Mia Beach Club</h1>
+<p>Jeudi 31 décembre 2026, à partir de 21 h. ${count(items.length, "réservation")}, ${count(sumUp(items).guests, "personne")}. Imprimé le ${printed}.</p>
 ${body}<script>window.onload = function () { window.print(); };</script>
 </body></html>`;
   const win = window.open("", "_blank");
@@ -311,39 +315,43 @@ ${body}<script>window.onload = function () { window.print(); };</script>
   return true;
 }
 
-/** "Paid in cash", "Paid 150 € in cash and 50 € by link"..., or nothing when no box is ticked. */
+/** "Payé en cash", "Payé 150 € en cash et 50 € par link"..., or nothing when no box is ticked. */
 const paymentText = (r: Reservation) => {
   const boxes = waysPaid(r);
   const amounts = boxes.length > 1 ? paidByBox(r) : null;
-  const ways = boxes.map(({ name, how }) => (amounts ? `${euro(amounts[name] ?? 0)} ${how}` : how));
-  const paid = ways.length > 0 ? `Paid ${new Intl.ListFormat("en-GB").format(ways)}` : "";
+  const ways = boxes.map(({ name, how }) => (amounts ? `${euros(amounts[name] ?? 0)} ${how}` : how));
+  const paid = ways.length > 0 ? `Payé ${new Intl.ListFormat("fr-FR").format(ways)}` : "";
   if (!r.noShow) return paid;
-  return paid ? `${paid}, did not come` : "Did not come";
+  return paid ? `${paid}, pas venu` : "Pas venu";
 };
 
 /**
- * Amounts already paid, one line per payment box, then all together. Guests
- * ticked without an amount are counted on a line of their own.
+ * Amounts already paid, one line per payment box, then all together. What is
+ * paid but cannot be put in a box has a line of its own, and the deposits of
+ * guests who did not come, already in the totals, are recalled at the end.
  */
 const paymentTotals = (items: Reservation[]) => {
-  const ticked = items.filter((r) => waysPaid(r).length > 0);
-  const lines = PAYMENT_BOXES.map(({ name, label }) => ({
-    label: `Total ${label.toLowerCase()}`,
-    amount: ticked.reduce((sum, r) => sum + (paidByBox(r)?.[name] ?? 0), 0),
-  }));
-  const missing = ticked.filter((r) => !paidByBox(r));
-  if (missing.length > 0) {
-    lines.push({ label: `Amount not entered (${missing.length} booking(s))`, amount: sumUp(missing).paid });
+  const { boxes, noAmount, noBox, noShows, deposits, received } = accountsOf(items);
+  const lines = boxes.map(({ label, amount }) => ({ label: `Total ${label.toLowerCase()}`, amount }));
+  if (noAmount.length > 0) {
+    lines.push({ label: `Montant pas entré (${count(noAmount.length, "client")})`, amount: sumUp(noAmount).paid });
+  }
+  if (noBox.length > 0) {
+    lines.push({ label: `Mode de paiement pas coché (${count(noBox.length, "client")})`, amount: sumUp(noBox).paid });
   }
   const all = `Total ${PAYMENT_BOXES.map(({ label }) => label.toLowerCase()).join(" + ")}`;
   return `<table class="totals">
-  <tbody>${lines.map(({ label, amount }) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td>${all}</td><td class="n">${euro(sumUp(ticked).paid)}</td></tr></tfoot>
-</table>`;
+  <tbody>${lines.map(({ label, amount }) => `<tr><td>${label}</td><td class="n">${euros(amount)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td>${all}</td><td class="n">${euros(received)}</td></tr></tfoot>
+</table>${
+    deposits > 0
+      ? `<p class="note">Acomptes des pas venus (${count(noShows.filter((r) => r.paid > 0).length, "client")}), déjà comptés dans ces totaux : ${euros(deposits)}</p>`
+      : ""
+  }`;
 };
 
 /** A guest list with amounts, then the payment totals: every booking unless told otherwise. */
-function printList(items: Reservation[], title = "New-Year-2027-guest-list", heading = "") {
+function printList(items: Reservation[], title = "Nouvel-An-2027-liste-clients", heading = "") {
   const totals = sumUp(items);
   const rows = items
     .map(
@@ -353,9 +361,9 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
         <td>${escapeHtml(r.firstName)}</td>
         <td>${escapeHtml(r.phone)}</td>
         <td class="n">${r.guests}</td>
-        <td class="n">${euro(r.paid)}</td>
+        <td class="n">${euros(r.paid)}</td>
         <td>${paymentText(r)}</td>
-        <td class="n">${euro(r.due)}</td>
+        <td class="n">${euros(r.due)}</td>
         <td class="box"></td>
       </tr>`,
     )
@@ -364,9 +372,9 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
     title,
     items,
     `${heading ? `<h2>${heading}</h2>` : ""}<table class="list">
-  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th>Payment</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
+  <thead><tr><th>Ticket</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th class="n">Pers.</th><th class="n">Payé</th><th>Paiement</th><th class="n">Reste à payer</th><th>Arrivé</th></tr></thead>
   <tbody>${rows}</tbody>
-  <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td></td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
+  <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euros(totals.paid)}</td><td></td><td class="n">${euros(totals.due)}</td><td></td></tr></tfoot>
 </table>
 ${paymentTotals(items)}`,
   );
@@ -376,54 +384,57 @@ ${paymentTotals(items)}`,
 function printAccounts(items: Reservation[]) {
   const accounts = accountsOf(items);
   const { boxes, unsorted, received, due, overpaid, expected } = accounts;
-  const amount = (value: number) => `<td class="n">${euro(value)}</td>`;
+  const amount = (value: number) => `<td class="n">${euros(value)}</td>`;
   const unlessZero = (value: number) => (value > 0 ? amount(value) : "<td></td>");
   const guest = (r: Reservation) =>
-    `<td>${ticketCode(r.number)}</td><td>${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}${r.noShow ? " (did not come)" : ""}</td>`;
+    `<td>${ticketCode(r.number)}</td><td>${escapeHtml(r.firstName)} ${escapeHtml(r.lastName)}${r.noShow ? " (pas venu)" : ""}</td>`;
 
   const summary = [
     ...boxes.map(({ label, amount: value }) => ({ label, value })),
-    ...(unsorted > 0 ? [{ label: "Paid, method not recorded", value: unsorted }] : []),
-    { label: "Total received", value: received, total: true },
-    { label: "Left to collect", value: due },
-    ...(overpaid > 0 ? [{ label: "Paid above the price", value: -overpaid }] : []),
-    { label: "Total expected", value: expected, total: true },
+    ...(unsorted > 0 ? [{ label: "Payé, mode à préciser", value: unsorted }] : []),
+    { label: "Total encaissé", value: received, total: true },
+    { label: "Reste à encaisser", value: due },
+    ...(overpaid > 0 ? [{ label: "Payé en trop", value: -overpaid }] : []),
+    { label: "Total attendu", value: expected, total: true },
     ...(accounts.noShows.length > 0
-      ? [{ label: `Did not come (${accounts.noShows.length}), cancelled`, value: accounts.cancelled }]
+      ? [
+          { label: `Pas venus (${accounts.noShows.length}), acomptes déjà comptés`, value: accounts.deposits },
+          { label: `Pas venus (${accounts.noShows.length}), reste annulé`, value: accounts.cancelled },
+        ]
       : []),
   ];
   const checks = [
-    ...accounts.owing.map((r) => ({ r, what: "Left to pay", value: r.due })),
-    ...accounts.noBox.map((r) => ({ r, what: "Payment method not recorded", value: r.paid })),
-    ...accounts.noAmount.map((r) => ({ r, what: "Amount not entered", value: r.paid })),
-    ...accounts.tooMuch.map((r) => ({ r, what: "Paid above the price", value: overpaidBy(r) })),
+    ...accounts.owing.map((r) => ({ r, what: "Reste à payer", value: r.due })),
+    ...accounts.noBox.map((r) => ({ r, what: "Mode de paiement pas coché", value: r.paid })),
+    ...accounts.noAmount.map((r) => ({ r, what: "Montant pas entré", value: r.paid })),
+    ...accounts.tooMuch.map((r) => ({ r, what: "Payé plus que prévu", value: overpaidBy(r) })),
   ];
 
   return openPrintPage(
-    "New-Year-2027-accounts",
+    "Nouvel-An-2027-comptabilite",
     items,
-    `<h2>Accounts</h2>
+    `<h2>Comptabilité</h2>
 <table class="summary">
   <tbody>${summary
     .map(({ label, value, total }) => `<tr${total ? ' class="total"' : ""}><td>${label}</td>${amount(value)}</tr>`)
     .join("")}</tbody>
 </table>
-<h2>To check (${checks.length})</h2>
+<h2>À vérifier (${checks.length})</h2>
 ${
   checks.length === 0
-    ? "<p>Nothing: every guest has paid, and every amount is recorded.</p>"
+    ? "<p>Rien : chaque client a payé et chaque montant est rangé.</p>"
     : `<table class="checks">
-  <thead><tr><th>Ticket</th><th>Guest</th><th>Phone</th><th>What to check</th><th class="n">Amount</th></tr></thead>
+  <thead><tr><th>Ticket</th><th>Client</th><th>Téléphone</th><th>À vérifier</th><th class="n">Montant</th></tr></thead>
   <tbody>${checks
     .map(({ r, what, value }) => `<tr>${guest(r)}<td>${escapeHtml(r.phone)}</td><td>${what}</td>${amount(value)}</tr>`)
     .join("")}</tbody>
 </table>`
 }
-<h2>Every booking</h2>
+<h2>Toutes les réservations</h2>
 <table class="ledger">
-  <thead><tr><th>Ticket</th><th>Guest</th><th class="n">Price</th>${boxes
+  <thead><tr><th>Ticket</th><th>Client</th><th class="n">Attendu</th>${boxes
     .map(({ label }) => `<th class="n">${label}</th>`)
-    .join("")}<th class="n">Not recorded</th><th class="n">Left to pay</th></tr></thead>
+    .join("")}<th class="n">À préciser</th><th class="n">Reste à payer</th></tr></thead>
   <tbody>${items
     .map((r) => {
       const split = paidByBox(r);
@@ -454,14 +465,14 @@ function printTables(items: Reservation[]) {
   const summary = groups
     .map(
       ([size, list]) =>
-        `<tr><td>Table for ${size}</td><td class="n">${list.length}</td><td class="n">${size * list.length}</td></tr>`,
+        `<tr><td>Table de ${size}</td><td class="n">${list.length}</td><td class="n">${size * list.length}</td></tr>`,
     )
     .join("");
   const details = groups
     .map(
-      ([size, list]) => `<h2>Tables for ${size} (${list.length})</h2>
+      ([size, list]) => `<h2>Tables de ${size} (${list.length})</h2>
 <table>
-  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th>Arrived</th></tr></thead>
+  <thead><tr><th>Ticket</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Arrivé</th></tr></thead>
   <tbody>${list
     .map(
       (r) =>
@@ -472,10 +483,10 @@ function printTables(items: Reservation[]) {
     )
     .join("\n");
   return openPrintPage(
-    "New-Year-2027-table-list",
+    "Nouvel-An-2027-tables",
     items,
     `<table>
-  <thead><tr><th>Group size</th><th class="n">Number of tables</th><th class="n">Guests</th></tr></thead>
+  <thead><tr><th>Taille</th><th class="n">Nombre de tables</th><th class="n">Personnes</th></tr></thead>
   <tbody>${summary}</tbody>
   <tfoot><tr><td>Total</td><td class="n">${items.length}</td><td class="n">${sumUp(items).guests}</td></tr></tfoot>
 </table>
@@ -576,7 +587,9 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
   const filled = values.every((value) => value !== "");
   const paid = values.reduce((sum, value) => sum + Number(value), 0);
   const saved = paidByBox(r);
-  const upToDate = saved !== null && ways.every(({ name }) => Number(amounts[name]) === saved[name]);
+  // An amount only deduced from a single box can still be entered and saved.
+  const entered = ways.every(({ name }) => r.split?.[name] !== undefined);
+  const upToDate = entered && saved !== null && ways.every(({ name }) => Number(amounts[name]) === saved[name]);
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -630,6 +643,10 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
           {filled ? (
             <p className="text-sm text-cream/70">
               Payé en tout {euros(paid)}, reste sur place {euros(dueAfter(r, paid))}
+            </p>
+          ) : saved && ways.length === 1 ? (
+            <p className="text-sm text-cream/70">
+              Compté pour l&apos;instant : {euros(r.paid)} {ways[0].how}.
             </p>
           ) : null}
           <button type="submit" disabled={busy} className="btn btn--primary w-fit">
@@ -817,7 +834,7 @@ export function Reservations() {
             type="button"
             disabled={paidItems.length === 0}
             onClick={() => {
-              if (!printList(paidItems, "New-Year-2027-paid-guests", "Guests who have already paid (deposit or full amount)"))
+              if (!printList(paidItems, "Nouvel-An-2027-clients-ayant-paye", "Clients ayant déjà payé (acompte ou totalité)"))
                 setError("Autorisez les fenêtres pop-up pour exporter le PDF.");
             }}
             className="btn btn--primary disabled:opacity-40"
@@ -888,7 +905,7 @@ export function Reservations() {
         <h3 className="font-display text-2xl text-cream">
           Clients ({items.length}) : {totals.guests} pers., payé {euros(totals.paid)}, reste {euros(totals.due)}
         </h3>
-        <p className="text-sm text-cream/55">Tickets et liste PDF en anglais.</p>
+        <p className="text-sm text-cream/55">Listes PDF en français, tickets des clients en anglais.</p>
       </div>
 
       {items.length === 0 ? (

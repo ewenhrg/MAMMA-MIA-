@@ -26,11 +26,11 @@ export type Reservation = {
   createdAt: string;
 };
 
-/** The boxes ticked for each booking in /admin; `how` follows "Paid" in the PDF lists. */
+/** The boxes ticked for each booking in /admin; `how` follows "Payé" in the PDF lists. */
 export const PAYMENT_BOXES = [
-  { name: "cash", label: "Cash", how: "in cash", question: "Combien en cash ?" },
-  { name: "link", label: "Link", how: "by link", question: "Combien par link ?" },
-  { name: "indoor", label: "Indoor", how: "indoor", question: "Combien en indoor ?" },
+  { name: "cash", label: "Cash", how: "en cash", question: "Combien en cash ?" },
+  { name: "link", label: "Link", how: "par link", question: "Combien par link ?" },
+  { name: "indoor", label: "Indoor", how: "en indoor", question: "Combien en indoor ?" },
 ] as const;
 export type PaymentBox = (typeof PAYMENT_BOXES)[number]["name"];
 
@@ -50,11 +50,13 @@ export const dueAfter = (r: Reservation, paid: number) =>
 export const cancelledOf = (r: Reservation) => (r.noShow ? dueAfter({ ...r, noShow: false }, r.paid) : 0);
 
 /**
- * How much was paid through each ticked box. Null when an amount is missing or
+ * How much was paid through each ticked box. With a single box and no amount
+ * entered, all that is paid went through it. Null when an amount is missing or
  * when they no longer add up to the amount paid.
  */
 export const paidByBox = (r: Reservation): Partial<Record<PaymentBox, number>> | null => {
   const ways = waysPaid(r);
+  if (ways.length === 1 && r.paid > 0 && r.split?.[ways[0].name] === undefined) return { [ways[0].name]: r.paid };
   const amounts = ways.map(({ name }) => r.split?.[name]);
   if (amounts.some((amount) => amount === undefined)) return null;
   const sum = amounts.reduce<number>((total, amount) => total + cents(amount ?? 0), 0);

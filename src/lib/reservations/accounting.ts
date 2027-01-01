@@ -21,6 +21,8 @@ export const accountsOf = (items: Reservation[]) => {
   const noAmount = items.filter((r) => waysPaid(r).length > 0 && !paidByBox(r));
   const tooMuch = items.filter((r) => overpaidBy(r) > 0);
 
+  const noShows = items.filter((r) => r.noShow);
+
   return {
     boxes: PAYMENT_BOXES.map(({ name, label }) => ({
       name,
@@ -37,9 +39,11 @@ export const accountsOf = (items: Reservation[]) => {
     noBox,
     noAmount,
     tooMuch,
-    /** Guests who did not come, and what they no longer have to pay: not part of `expected`. */
-    noShows: items.filter((r) => r.noShow),
-    cancelled: sum(items, cancelledOf),
+    noShows,
+    /** What the guests who did not come had already paid: part of `received` and of the boxes. */
+    deposits: sum(noShows, (r) => r.paid),
+    /** What they no longer have to pay: not part of `expected`. */
+    cancelled: sum(noShows, cancelledOf),
     settled: owing.length + noBox.length + noAmount.length + tooMuch.length === 0,
   };
 };

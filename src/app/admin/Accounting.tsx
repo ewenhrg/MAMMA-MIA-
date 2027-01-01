@@ -108,8 +108,8 @@ export function Accounting({ items, onExport }: { items: Reservation[]; onExport
           </table>
           {accounts.noShows.length > 0 ? (
             <p className="mt-3 text-sm text-cream/60">
-              Pas venus : {accounts.noShows.length} client{accounts.noShows.length > 1 ? "s" : ""},{" "}
-              {euros(accounts.cancelled)} annulés, pas comptés dans le total attendu.
+              Pas venus : {accounts.noShows.length} client{accounts.noShows.length > 1 ? "s" : ""}. Acomptes comptés
+              dans les totaux : {euros(accounts.deposits)}. Reste annulé : {euros(accounts.cancelled)}.
             </p>
           ) : null}
         </div>
@@ -131,7 +131,7 @@ export function Accounting({ items, onExport }: { items: Reservation[]; onExport
             />
             <Check
               title="Montant pas entré"
-              help="Une case est cochée, mais le montant n'est pas entré ou ne correspond plus au montant payé."
+              help="Une case est cochée, mais il manque un montant ou il ne correspond plus au montant payé."
               items={accounts.noAmount}
               amount={(r) => r.paid}
             />
