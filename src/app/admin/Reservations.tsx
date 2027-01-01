@@ -276,6 +276,7 @@ function openPrintPage(title: string, items: Reservation[], body: string) {
   table.list { font-size: 10pt; }
   table.list th { white-space: normal; }
   table.list td:first-child { white-space: nowrap; }
+  table.totals { width: 90mm; margin: 24px 0 0 auto; break-inside: avoid; }
   h2 { font-size: 13pt; margin: 22px 0 6px; break-after: avoid; }
   tr { break-inside: avoid; }
   tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
@@ -298,7 +299,25 @@ const paymentText = (r: Reservation) => {
   return r.link ? "Paid by link" : "";
 };
 
-/** A guest list with amounts: every booking unless told otherwise. */
+/**
+ * Amounts already paid in cash, by link, and both together. When a guest has
+ * both boxes ticked the split is unknown, so that amount gets its own line.
+ */
+const paymentTotals = (items: Reservation[]) => {
+  const paidBy = (test: (r: Reservation) => boolean | undefined) => sumUp(items.filter(test)).paid;
+  const mixed = paidBy((r) => r.cash && r.link);
+  const lines: [string, number][] = [
+    ["Total cash", paidBy((r) => r.cash && !r.link)],
+    ["Total link", paidBy((r) => r.link && !r.cash)],
+  ];
+  if (mixed > 0) lines.push(["Paid partly in cash, partly by link", mixed]);
+  return `<table class="totals">
+  <tbody>${lines.map(([label, amount]) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td>Total cash + link</td><td class="n">${euro(paidBy((r) => r.cash || r.link))}</td></tr></tfoot>
+</table>`;
+};
+
+/** A guest list with amounts, then the payment totals: every booking unless told otherwise. */
 function printList(items: Reservation[], title = "New-Year-2027-guest-list", heading = "") {
   const totals = sumUp(items);
   const rows = items
@@ -323,7 +342,8 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
   <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th>Payment</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
   <tbody>${rows}</tbody>
   <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td></td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
-</table>`,
+</table>
+${paymentTotals(items)}`,
   );
 }
 
