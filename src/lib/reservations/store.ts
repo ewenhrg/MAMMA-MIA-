@@ -131,15 +131,20 @@ export const addReservation = async (
   return [...current, reservation].sort(byNumber);
 };
 
+type Changes = Partial<Omit<Reservation, "id" | "number" | "createdAt">>;
+
 /** Changes a booking's details; its id, ticket number and creation date stay. Null if it no longer exists. */
 export const updateReservation = async (
   id: string,
-  input: Partial<Omit<Reservation, "id" | "number" | "createdAt">>,
+  change: Changes | ((existing: Reservation) => Changes),
 ): Promise<Reservation[] | null> => {
   const current = await listReservations();
   const existing = current.find((item) => item.id === id);
   if (!existing) return null;
-  const updated: Reservation = { ...existing, ...input };
+  const updated: Reservation = {
+    ...existing,
+    ...(typeof change === "function" ? change(existing) : change),
+  };
   const items = current.map((item) => (item.id === id ? updated : item));
 
   if (hasBlob()) {

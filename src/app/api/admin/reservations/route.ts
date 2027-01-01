@@ -8,7 +8,7 @@ import {
   ReservationsStorageError,
   updateReservation,
 } from "@/lib/reservations/store";
-import { PAYMENT_BOXES } from "@/lib/reservations/types";
+import { PAYMENT_BOXES, type Reservation } from "@/lib/reservations/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -60,6 +60,25 @@ const readDetails = (body: Record<string, unknown>) => {
   return { firstName, lastName, phone, guests, paid, due };
 };
 
+/**
+ * Amounts paid through each box. Their sum becomes the amount paid, and the
+ * amount left to pay follows, so the price of the booking stays the same.
+ */
+const readSplit = (input: object) => {
+  const given = input as Record<string, unknown>;
+  const split = Object.fromEntries(
+    PAYMENT_BOXES.filter(({ name }) => name in given).map(({ name }) => [name, toAmount(given[name])]),
+  );
+  const amounts = Object.values(split);
+  if (amounts.length < 2 || amounts.some(Number.isNaN)) return jsonError("Montants invalides.", 400);
+  const paid = toAmount(amounts.reduce((sum, amount) => sum + amount, 0));
+  return (existing: Reservation) => ({
+    split,
+    paid,
+    due: toAmount(Math.max(0, existing.paid + existing.due - paid)),
+  });
+};
+
 const readBody = async (request: Request) =>
   (await request.json().catch(() => null)) as Record<string, unknown> | null;
 
@@ -86,7 +105,11 @@ export const PATCH = (request: Request) =>
     if (!body) return jsonError("Requête invalide.", 400);
     // A payment box is saved on its own; the edit form sends the other details and leaves the boxes as is.
     const box = PAYMENT_BOXES.find(({ name }) => typeof body[name] === "boolean");
-    const details = box ? { [box.name]: body[box.name] === true } : readDetails(body);
+    const details = box
+      ? { [box.name]: body[box.name] === true }
+      : body.split && typeof body.split === "object"
+        ? readSplit(body.split)
+        : readDetails(body);
     if (details instanceof Response) return details;
     const reservations = await updateReservation(id, details);
     if (!reservations) return jsonError("Cette réservation n'existe plus.", 404);

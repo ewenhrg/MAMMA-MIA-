@@ -1,7 +1,14 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { PAYMENT_BOXES, ticketCode, type PaymentBox, type Reservation } from "@/lib/reservations/types";
+import {
+  PAYMENT_BOXES,
+  paidByBox,
+  ticketCode,
+  waysPaid,
+  type PaymentBox,
+  type Reservation,
+} from "@/lib/reservations/types";
 
 const euro = (value: number) =>
   `${value.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
@@ -293,33 +300,30 @@ ${body}<script>window.onload = function () { window.print(); };</script>
   return true;
 }
 
-/** The payment boxes ticked for a booking. */
-const waysPaid = (r: Reservation) => PAYMENT_BOXES.filter(({ name }) => r[name]);
-
-/** "Paid in cash", "Paid in cash and by link"..., or nothing when no box is ticked. */
+/** "Paid in cash", "Paid 150 € in cash and 50 € by link"..., or nothing when no box is ticked. */
 const paymentText = (r: Reservation) => {
-  const ways = waysPaid(r).map(({ how }) => how);
+  const boxes = waysPaid(r);
+  const amounts = boxes.length > 1 ? paidByBox(r) : null;
+  const ways = boxes.map(({ name, how }) => (amounts ? `${euro(amounts[name] ?? 0)} ${how}` : how));
   return ways.length > 0 ? `Paid ${new Intl.ListFormat("en-GB").format(ways)}` : "";
 };
 
 /**
- * Amounts already paid, one line per payment box, then all together. When a
- * guest has several boxes ticked the split is unknown, so that amount gets its
- * own line and is counted once.
+ * Amounts already paid, one line per payment box, then all together. A guest
+ * with several boxes ticked and no amount for each gets a line of its own.
  */
 const paymentTotals = (items: Reservation[]) => {
-  const paidBy = (test: (ways: ReturnType<typeof waysPaid>) => boolean) =>
-    sumUp(items.filter((r) => test(waysPaid(r)))).paid;
+  const ticked = items.filter((r) => waysPaid(r).length > 0);
   const lines = PAYMENT_BOXES.map(({ name, label }) => ({
     label: `Total ${label.toLowerCase()}`,
-    amount: paidBy((ways) => ways.length === 1 && ways[0].name === name),
+    amount: ticked.reduce((sum, r) => sum + (paidByBox(r)?.[name] ?? 0), 0),
   }));
-  const mixed = paidBy((ways) => ways.length > 1);
-  if (mixed > 0) lines.push({ label: "Paid in several ways", amount: mixed });
+  const unsplit = sumUp(ticked.filter((r) => !paidByBox(r))).paid;
+  if (unsplit > 0) lines.push({ label: "Several ways, amounts not entered", amount: unsplit });
   const all = `Total ${PAYMENT_BOXES.map(({ label }) => label.toLowerCase()).join(" + ")}`;
   return `<table class="totals">
   <tbody>${lines.map(({ label, amount }) => `<tr><td>${label}</td><td class="n">${euro(amount)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td>${all}</td><td class="n">${euro(paidBy((ways) => ways.length > 0))}</td></tr></tfoot>
+  <tfoot><tr><td>${all}</td><td class="n">${euro(sumUp(ticked).paid)}</td></tr></tfoot>
 </table>`;
 };
 
@@ -474,6 +478,85 @@ function EditForm({
           Annuler
         </button>
       </div>
+    </form>
+  );
+}
+
+/** Asks how much was paid through each ticked box, when there are several. */
+function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSaved: (items: Reservation[]) => void }) {
+  const ways = waysPaid(r);
+  const [amounts, setAmounts] = useState<Partial<Record<PaymentBox, string>>>(() =>
+    Object.fromEntries(ways.map(({ name }) => [name, r.split?.[name]?.toString() ?? ""])),
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const values = ways.map(({ name }) => amounts[name] ?? "");
+  const filled = values.every((value) => value !== "");
+  const paid = values.reduce((sum, value) => sum + Number(value), 0);
+  const saved = paidByBox(r);
+  const upToDate = saved !== null && ways.every(({ name }) => Number(amounts[name]) === saved[name]);
+
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/reservations?id=${encodeURIComponent(r.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ split: Object.fromEntries(ways.map(({ name }, i) => [name, values[i]])) }),
+      });
+      const data = await readJson<{ reservations?: Reservation[]; error?: string }>(response);
+      if (!response.ok || !data?.reservations) {
+        setError(data?.error || "Montants non enregistrés. Réessayez.");
+        return;
+      }
+      onSaved(data.reservations);
+    } catch {
+      setError("Connexion impossible. Réessayez.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="mt-3 grid gap-3 rounded-2xl border border-gold/40 p-4">
+      <div className="flex flex-wrap gap-3">
+        {ways.map(({ name, question }) => (
+          <label key={name} className="flex flex-col gap-1 text-sm text-cream/70">
+            {question}
+            <span className="flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                inputMode="decimal"
+                required
+                value={amounts[name] ?? ""}
+                onChange={(e) => setAmounts((current) => ({ ...current, [name]: e.target.value }))}
+                className={`${field} w-28`}
+              />
+              €
+            </span>
+          </label>
+        ))}
+      </div>
+      {upToDate ? (
+        <p role="status" className="text-sm text-gold">Montants enregistrés.</p>
+      ) : (
+        <>
+          {filled ? (
+            <p className="text-sm text-cream/70">
+              Payé en tout {euro(paid)}, reste sur place {euro(Math.max(0, r.paid + r.due - paid))}
+            </p>
+          ) : null}
+          <button type="submit" disabled={busy} className="btn btn--primary w-fit">
+            {busy ? "Enregistrement…" : "Enregistrer les montants"}
+          </button>
+        </>
+      )}
+      {error ? <p role="alert" className="text-sm text-sunset">{error}</p> : null}
     </form>
   );
 }
@@ -761,6 +844,18 @@ export function Reservations() {
                         </label>
                       ))}
                     </div>
+                    {waysPaid(r).length > 1 ? (
+                      <SplitForm
+                        // A new set of boxes, or an edited amount, starts from what is stored.
+                        key={`${waysPaid(r).map(({ name }) => name).join()}:${r.paid}`}
+                        reservation={r}
+                        onSaved={(next) =>
+                          setItems((current) =>
+                            current.map((item) => next.find((other) => other.id === r.id && other.id === item.id) ?? item),
+                          )
+                        }
+                      />
+                    ) : null}
                     {editedId === r.id ? (
                       <p role="status" className="mt-1 text-sm text-gold">
                         Modifié. Si le client a déjà son ticket, renvoyez-lui le nouveau.
