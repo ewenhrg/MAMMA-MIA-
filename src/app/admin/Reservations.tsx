@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
   PAYMENT_BOXES,
   paidByBox,
+  priceOf,
   ticketCode,
   waysPaid,
   type PaymentBox,
@@ -550,7 +551,7 @@ function SplitForm({ reservation: r, onSaved }: { reservation: Reservation; onSa
         <>
           {filled ? (
             <p className="text-sm text-cream/70">
-              Payé en tout {euro(paid)}, reste sur place {euro(Math.max(0, r.paid + r.due - paid))}
+              Payé en tout {euro(paid)}, reste sur place {euro(Math.max(0, priceOf(r) - paid))}
             </p>
           ) : null}
           <button type="submit" disabled={busy} className="btn btn--primary w-fit">

@@ -8,7 +8,7 @@ import {
   ReservationsStorageError,
   updateReservation,
 } from "@/lib/reservations/store";
-import { PAYMENT_BOXES, type Reservation } from "@/lib/reservations/types";
+import { PAYMENT_BOXES, priceOf, type Reservation } from "@/lib/reservations/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -57,7 +57,7 @@ const readDetails = (body: Record<string, unknown>) => {
   if (Number.isNaN(paid) || Number.isNaN(due)) {
     return jsonError("Montants invalides.", 400);
   }
-  return { firstName, lastName, phone, guests, paid, due };
+  return { firstName, lastName, phone, guests, paid, due, price: toAmount(paid + due) };
 };
 
 /**
@@ -75,7 +75,8 @@ const readSplit = (input: object) => {
   return (existing: Reservation) => ({
     split,
     paid,
-    due: toAmount(Math.max(0, existing.paid + existing.due - paid)),
+    due: toAmount(Math.max(0, priceOf(existing) - paid)),
+    price: priceOf(existing),
   });
 };
 

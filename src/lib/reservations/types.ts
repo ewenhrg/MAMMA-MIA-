@@ -12,6 +12,8 @@ export type Reservation = {
   paid: number;
   /** Amount left to pay at the door, in euros. */
   due: number;
+  /** Full price, in euros, kept so that correcting an amount paid never changes it. See priceOf. */
+  price?: number;
   /** How the guest paid, ticked in /admin. Several can be true; missing until first ticked. */
   cash?: boolean;
   link?: boolean;
@@ -34,6 +36,9 @@ export type PaymentBox = (typeof PAYMENT_BOXES)[number]["name"];
 export const waysPaid = (r: Reservation) => PAYMENT_BOXES.filter(({ name }) => r[name]);
 
 const cents = (value: number) => Math.round(value * 100);
+
+/** Full price of a booking; older ones only hold what is paid and what is left. */
+export const priceOf = (r: Reservation) => r.price ?? (cents(r.paid) + cents(r.due)) / 100;
 
 /**
  * How much was paid through each ticked box. Null when an amount is missing or
