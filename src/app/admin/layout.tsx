@@ -1,25 +1,7 @@
 import type { Metadata } from "next";
-import { Archivo, Forum, Inter } from "next/font/google";
+import { preloadFonts } from "@/lib/fonts";
+import "../fonts.css";
 import "../globals.css";
-
-const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const forum = Forum({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-forum",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Admin — Mamma Mia",
@@ -27,8 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  preloadFonts("archivo-latin", "inter-latin", "forum-latin");
   return (
-    <html lang="fr" className={`${archivo.variable} ${forum.variable} ${inter.variable}`} data-mood="night">
+    <html lang="fr" data-mood="night">
       <body className="min-h-dvh bg-night text-cream antialiased">{children}</body>
     </html>
   );

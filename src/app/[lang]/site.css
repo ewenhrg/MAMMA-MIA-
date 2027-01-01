@@ -14,8 +14,10 @@
   --line: rgba(16, 35, 44, 0.14);
   --line-dark: rgba(246, 247, 245, 0.16);
 
-  --display: var(--font-display), Georgia, serif;
-  --text: var(--font-text), system-ui, sans-serif;
+  /* Forum echoes the Roman capitals of the logo; Jost echoes its "BEACH CLUB".
+     Both cover Cyrillic for the Russian pages. */
+  --display: var(--font-forum), Georgia, serif;
+  --text: var(--font-jost), system-ui, sans-serif;
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --max: 1240px;

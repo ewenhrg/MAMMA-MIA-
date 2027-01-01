@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Forum, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { siteConfig } from "@/config/site";
@@ -11,23 +10,9 @@ import {
   ogLocale,
   type Locale,
 } from "@/lib/i18n";
+import { preloadFonts } from "@/lib/fonts";
+import "../fonts.css";
 import "./site.css";
-
-/* Forum echoes the Roman capitals of the logo; Jost echoes its "BEACH CLUB".
-   Both cover Cyrillic for the Russian pages. */
-const display = Forum({
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-  variable: "--font-display",
-  display: "swap",
-});
-
-const text = Jost({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-text",
-  display: "swap",
-});
 
 const introScript = `try{var k="mm-intro";if(sessionStorage.getItem(k)){document.documentElement.classList.add("intro-seen")}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
 
@@ -110,11 +95,11 @@ export default async function LocaleLayout({
 
   const locale = lang as Locale;
   const dictionary = getDictionary(locale);
+  preloadFonts("jost-latin", "forum-latin", "jost-cyrillic", "forum-cyrillic");
 
   return (
     <html
       lang={htmlLang[locale]}
-      className={`${display.variable} ${text.variable}`}
       suppressHydrationWarning
     >
       <body>

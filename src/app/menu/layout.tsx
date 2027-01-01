@@ -1,28 +1,15 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Forum, Jost } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { preloadFonts } from "@/lib/fonts";
+import "../fonts.css";
 import "../globals.css";
 
 /* Same type as the public site: Forum titles, Jost text.
    They are wired into the Tailwind font tokens through the inline style below. */
-const display = Forum({
-  subsets: ["latin", "cyrillic"],
-  weight: "400",
-  variable: "--font-menu-display",
-  display: "swap",
-});
-
-const text = Jost({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-menu-text",
-  display: "swap",
-});
-
 const fontTokens = {
-  "--font-display": "var(--font-menu-display), Georgia, serif",
-  "--font-body": "var(--font-menu-text), system-ui, sans-serif",
+  "--font-display": "var(--font-forum), Georgia, serif",
+  "--font-body": "var(--font-jost), system-ui, sans-serif",
   // Forum has a single weight: never fake a bold version of it.
   fontSynthesisWeight: "none",
 } as React.CSSProperties;
@@ -42,10 +29,10 @@ export const metadata: Metadata = {
 };
 
 export default function MenuLayout({ children }: { children: ReactNode }) {
+  preloadFonts("jost-latin", "forum-latin", "jost-cyrillic", "forum-cyrillic");
   return (
     <html
       lang="en"
-      className={`${display.variable} ${text.variable}`}
       style={fontTokens}
       data-mood="day"
     >
