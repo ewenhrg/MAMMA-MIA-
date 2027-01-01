@@ -12,8 +12,18 @@ export type Reservation = {
   paid: number;
   /** Amount left to pay at the door, in euros. */
   due: number;
+  /** How the guest paid, ticked in /admin. Both can be true; missing until first ticked. */
+  cash?: boolean;
+  link?: boolean;
   /** ISO date-time the booking was entered. */
   createdAt: string;
 };
+
+/** The boxes ticked for each booking in /admin. */
+export const PAYMENT_BOXES = [
+  { name: "cash", label: "Cash" },
+  { name: "link", label: "Link" },
+] as const;
+export type PaymentBox = (typeof PAYMENT_BOXES)[number]["name"];
 
 export const ticketCode = (number: number) => `NYE-${String(number).padStart(3, "0")}`;

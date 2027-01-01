@@ -134,7 +134,7 @@ export const addReservation = async (
 /** Changes a booking's details; its id, ticket number and creation date stay. Null if it no longer exists. */
 export const updateReservation = async (
   id: string,
-  input: Omit<Reservation, "id" | "number" | "createdAt">,
+  input: Partial<Omit<Reservation, "id" | "number" | "createdAt">>,
 ): Promise<Reservation[] | null> => {
   const current = await listReservations();
   const existing = current.find((item) => item.id === id);

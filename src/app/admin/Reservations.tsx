@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { ticketCode, type Reservation } from "@/lib/reservations/types";
+import { PAYMENT_BOXES, ticketCode, type PaymentBox, type Reservation } from "@/lib/reservations/types";
 
 const euro = (value: number) =>
   `${value.toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €`;
@@ -273,6 +273,9 @@ function openPrintPage(title: string, items: Reservation[], body: string) {
   th { background: #0b2530; color: #fff; font-size: 9.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   td.n, th.n { text-align: right; white-space: nowrap; }
   td.box { width: 14mm; }
+  table.list { font-size: 10pt; }
+  table.list th { white-space: normal; }
+  table.list td:first-child { white-space: nowrap; }
   h2 { font-size: 13pt; margin: 22px 0 6px; break-after: avoid; }
   tr { break-inside: avoid; }
   tfoot td { font-weight: 700; border-top: 2px solid #0b2530; }
@@ -289,6 +292,12 @@ ${body}<script>window.onload = function () { window.print(); };</script>
   return true;
 }
 
+const paymentText = (r: Reservation) => {
+  if (r.cash && r.link) return "Paid in cash and by link";
+  if (r.cash) return "Paid in cash";
+  return r.link ? "Paid by link" : "";
+};
+
 /** A guest list with amounts: every booking unless told otherwise. */
 function printList(items: Reservation[], title = "New-Year-2027-guest-list", heading = "") {
   const totals = sumUp(items);
@@ -301,6 +310,7 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
         <td>${escapeHtml(r.phone)}</td>
         <td class="n">${r.guests}</td>
         <td class="n">${euro(r.paid)}</td>
+        <td>${paymentText(r)}</td>
         <td class="n">${euro(r.due)}</td>
         <td class="box"></td>
       </tr>`,
@@ -309,16 +319,16 @@ function printList(items: Reservation[], title = "New-Year-2027-guest-list", hea
   return openPrintPage(
     title,
     items,
-    `${heading ? `<h2>${heading}</h2>` : ""}<table>
-  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
+    `${heading ? `<h2>${heading}</h2>` : ""}<table class="list">
+  <thead><tr><th>Ticket</th><th>Last name</th><th>First name</th><th>Phone</th><th class="n">Guests</th><th class="n">Paid</th><th>Payment</th><th class="n">Due at the door</th><th>Arrived</th></tr></thead>
   <tbody>${rows}</tbody>
-  <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
+  <tfoot><tr><td colspan="4">Total</td><td class="n">${totals.guests}</td><td class="n">${euro(totals.paid)}</td><td></td><td class="n">${euro(totals.due)}</td><td></td></tr></tfoot>
 </table>`,
   );
 }
 
-/** Bookings with at least something paid, whether a deposit or the full amount. */
-const withPayment = (items: Reservation[]) => items.filter((r) => r.paid > 0);
+/** Bookings with at least something paid, whether a deposit or the full amount, or ticked as paid. */
+const withPayment = (items: Reservation[]) => items.filter((r) => r.paid > 0 || r.cash || r.link);
 
 /** Bookings grouped by party size, smallest first. */
 const byPartySize = (items: Reservation[]) => {
@@ -450,6 +460,8 @@ export function Reservations() {
 
   const [editingId, setEditingId] = useState("");
   const [editedId, setEditedId] = useState("");
+  const [savingIds, setSavingIds] = useState<string[]>([]);
+  const [unsavedId, setUnsavedId] = useState("");
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -498,6 +510,31 @@ export function Reservations() {
       setMessage(`Réservation de ${firstName} ${lastName} enregistrée.`);
     } finally {
       setBusy(false);
+    }
+  };
+
+  /**
+   * Saves a payment box as soon as it is clicked. Only this booking is updated
+   * on screen, so ticking several guests in a row never undoes another one.
+   */
+  const onPaymentBox = async (r: Reservation, box: PaymentBox, ticked: boolean) => {
+    const show = (value: boolean | undefined) =>
+      setItems((current) => current.map((item) => (item.id === r.id ? { ...item, [box]: value } : item)));
+    setSavingIds((ids) => [...ids, r.id]);
+    setUnsavedId("");
+    show(ticked);
+    try {
+      const response = await fetch(`/api/admin/reservations?id=${encodeURIComponent(r.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [box]: ticked }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    } catch {
+      show(r[box]);
+      setUnsavedId(r.id);
+    } finally {
+      setSavingIds((ids) => ids.filter((id) => id !== r.id));
     }
   };
 
@@ -681,9 +718,31 @@ export function Reservations() {
                     <p className="mt-1 text-sm text-cream/60">
                       {r.phone}, {r.guests} pers., payé {euro(r.paid)}, reste sur place {euro(r.due)}
                     </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {PAYMENT_BOXES.map(({ name, label }) => (
+                        <label
+                          key={name}
+                          className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-cream/20 px-4 text-sm font-semibold text-cream hover:border-gold has-checked:border-gold has-checked:text-gold has-disabled:opacity-60"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={r[name] ?? false}
+                            disabled={savingIds.includes(r.id)}
+                            onChange={(e) => onPaymentBox(r, name, e.target.checked)}
+                            className="size-5 cursor-pointer accent-gold"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
                     {editedId === r.id ? (
                       <p role="status" className="mt-1 text-sm text-gold">
                         Modifié. Si le client a déjà son ticket, renvoyez-lui le nouveau.
+                      </p>
+                    ) : null}
+                    {unsavedId === r.id ? (
+                      <p role="alert" className="mt-1 text-sm text-sunset">
+                        La case n&apos;a pas été enregistrée. Réessayez.
                       </p>
                     ) : null}
                   </div>
@@ -701,7 +760,7 @@ export function Reservations() {
                     </a>
                     <button
                       type="button"
-                      disabled={busy}
+                      disabled={busy || savingIds.includes(r.id)}
                       onClick={() => {
                         setEditedId("");
                         setEditingId(r.id);

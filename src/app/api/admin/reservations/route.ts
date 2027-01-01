@@ -8,6 +8,7 @@ import {
   ReservationsStorageError,
   updateReservation,
 } from "@/lib/reservations/store";
+import { PAYMENT_BOXES } from "@/lib/reservations/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -83,7 +84,9 @@ export const PATCH = (request: Request) =>
     if (!validId(id)) return jsonError("Identifiant manquant.", 400);
     const body = await readBody(request);
     if (!body) return jsonError("Requête invalide.", 400);
-    const details = readDetails(body);
+    // A payment box is saved on its own; the edit form sends the other details and leaves the boxes as is.
+    const box = PAYMENT_BOXES.find(({ name }) => typeof body[name] === "boolean");
+    const details = box ? { [box.name]: body[box.name] === true } : readDetails(body);
     if (details instanceof Response) return details;
     const reservations = await updateReservation(id, details);
     if (!reservations) return jsonError("Cette réservation n'existe plus.", 404);
